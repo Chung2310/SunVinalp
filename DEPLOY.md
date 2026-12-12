@@ -67,6 +67,8 @@ GITHUB_TOKEN do GitHub cấp. Không cần tạo token GHCR riêng. Khi chưa c�
 
 Trong ENV_FILE và ENV_FILE_PROD, điền PORT, ADMIN_USERNAME, ADMIN_PASSWORD, JWT_SECRET và MONGODB_URI. SITE_URL bắt buộc trên production. Staging có thể để trống SITE_URL khi chưa gắn tên miền, lúc đó liên kết SEO tuyệt đối sẽ dùng localhost. Khai báo thông tin xác thực MongoDB khi cần. Đặt COOKIE_SECURE=true cho HTTPS. Dùng dấu nháy đơn trong tệp Compose nếu giá trị chứa ký tự $ hoặc #. Có thể để trống các biến ERP khi chưa tích hợp. Không dùng tài khoản ERP production ở staging.
 
+Thêm `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` và `CLOUDINARY_API_SECRET` vào nội dung `ENV_FILE` cho staging và `ENV_FILE_PROD` cho production để bật tải ảnh sản phẩm và tin tức. Compose đọc các biến này khi tạo container. Không đưa khóa vào image hoặc mã trình duyệt. Giữ volume cũ để đọc các ảnh đã tải lên trước khi dùng Cloudinary.
+
 ## Kiểm tra và khôi phục
 
 Mỗi đợt triển khai nằm trong releases/<run>-<attempt> của môi trường. Script kiểm tra cấu hình và kết nối MongoDB trước khi thay ứng dụng. Healthcheck gọi /healthz để kiểm tra HTTP và MongoDB. Nếu bản mới không healthy, script thử chạy lại image, compose và .env của lần thành công gần nhất rồi báo lỗi workflow. Khi triển khai lần đầu chưa có bản để khôi phục.

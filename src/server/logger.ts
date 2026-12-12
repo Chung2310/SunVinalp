@@ -117,7 +117,8 @@ export function createLogger(
 export const log = createLogger()
 
 function routeName(path: string) {
-  if (/^\/api\/admin\/(login|logout|data|product|request|sync|erp-check)$/.test(path)) return path
+  if (/^\/api\/admin\/(login|logout|data|product|job|news|request|sync|erp-check)$/.test(path))
+    return path
   if (
     [
       '/',

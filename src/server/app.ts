@@ -5,6 +5,8 @@ import { accessLog, log, reason } from './logger'
 import { admin } from './modules/admin'
 import { storefront } from './modules/products'
 import { lead } from './modules/lead'
+import { openPosition } from './modules/jobs'
+import { UploadError } from './integrations/cloudinary'
 import { receive, sync } from './modules/orders'
 import { json, parse } from './http/body'
 import { env } from './config/env'
@@ -43,13 +45,24 @@ const server = http
           }
           result = lead(body, await storefront())
           if (!result) return json(res, 400, { received: false })
-          const id = await receive(result.record, result.lines)
+          let job
+          if (result.record.answers.topic === 'Ứng tuyển' && body.jobId != null && body.jobId !== '') {
+            job = await openPosition(body.jobId)
+            if (!job) return json(res, 409, { received: false })
+            result.record.productOfChoice = ('Ứng tuyển: ' + job.title + ' · ' + job.location).slice(
+              0,
+              200,
+            )
+          }
+          const id = await receive(result.record, result.lines, job)
           void sync(id, 'auto')
           return json(res, 201, { received: true, id })
         }
         if (!['GET', 'HEAD'].includes(req.method || '')) return json(res, 404, {})
         return await serve(req.url!, res)
       } catch (e) {
+        if (e instanceof UploadError && !res.headersSent)
+          return json(res, e.status, { message: e.message })
         if (reason(e) !== 'ENOENT') log('error', 'http.exception', { reason: reason(e) })
         if (!res.headersSent) json(res, reason(e) === 'ENOENT' ? 404 : 500, { received: false })
         else res.destroy()

@@ -8,6 +8,9 @@ import { sessions, attempts, random, verify } from './auth'
 import { product, products, money } from './products'
 import { orderStates, contactStates, states, sync } from './orders'
 import { check } from '../integrations/client'
+import { saveNews, listNews } from './news'
+import { listJobs, saveJob } from './jobs'
+import { applicationStates, isApplication } from '../../shared/models'
 const jwt = adminJWT()
 export async function admin(req: IncomingMessage, res: ServerResponse, path: string) {
   const end = (status: number, body: unknown = {}) => json(res, status, body)
@@ -25,14 +28,16 @@ export async function admin(req: IncomingMessage, res: ServerResponse, path: str
         (env.secure ? '; Secure' : ''),
     )
   if (req.method === 'GET' && path === '/api/admin/data' && session) {
-    const [items, records] = await Promise.all([
+    const [items, records, jobs, news] = await Promise.all([
       products(),
       requests
         .find({}, { projection: { _id: 0 } })
         .sort({ id: -1 })
         .toArray(),
+      listJobs(true),
+      listNews(),
     ])
-    return end(200, { items, records, orderStates, contactStates })
+    return end(200, { items, records, jobs, news, orderStates, contactStates })
   }
   if (req.method !== 'POST' || (!session && path !== '/api/admin/login'))
     return error('Vui lòng đăng nhập.', 401)
@@ -40,7 +45,7 @@ export async function admin(req: IncomingMessage, res: ServerResponse, path: str
     return error('Nguồn không hợp lệ.', 403)
   let d
   try {
-    d = await parse(req, path === '/api/admin/product' ? 3000000 : 16000)
+    d = await parse(req, ['/api/admin/product', '/api/admin/news'].includes(path) ? 3000000 : 16000)
   } catch {
     return error('Dữ liệu không hợp lệ.')
   }
@@ -79,6 +84,21 @@ export async function admin(req: IncomingMessage, res: ServerResponse, path: str
     log('info', 'admin.logout')
     return end(200)
   }
+  if (path === '/api/admin/news') {
+    const post = await saveNews(d)
+    if (!post) return error('Kiểm tra tiêu đề, mô tả, nội dung và ảnh bìa bài viết.')
+    log('info', d.id == null ? 'news.created' : 'news.updated', {
+      recordId: post.id,
+      active: post.active,
+    })
+    return end(200, post)
+  }
+  if (path === '/api/admin/job') {
+    const job = await saveJob(d)
+    if (!job) return error('Kiểm tra tên vị trí, nơi làm việc và mô tả tuyển dụng.')
+    log('info', d.id == null ? 'job.created' : 'job.updated', { recordId: job.id, active: job.active })
+    return end(200, job)
+  }
   if (path === '/api/admin/product') {
     const p = await product(d)
     if (p)
@@ -98,7 +118,7 @@ export async function admin(req: IncomingMessage, res: ServerResponse, path: str
     if (
       !r ||
       typeof d.status !== 'string' ||
-      !states(r.kind).includes(d.status) ||
+      !(isApplication(r) ? [...applicationStates, r.status] : states(r.kind)).includes(d.status) ||
       typeof d.note !== 'string' ||
       d.note.length > 2000 ||
       !money(d.amount) ||

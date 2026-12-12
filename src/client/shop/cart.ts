@@ -1,13 +1,13 @@
 import { $, money } from '../dom'
-import { escapeHTML, productPath } from '../../shared/links'
+import { escapeHTML, imagePath, productPath } from '../../shared/links'
 import type { Catalog } from '../../shared/models'
 declare global {
   const products: Catalog
 }
 export const icons = () => lucide.createIcons()
 export const photo = (i: number) =>
-  '<img loading="lazy" src="/' +
-  escapeHTML(products[i]!.image) +
+  '<img loading="lazy" src="' +
+  escapeHTML(imagePath(products[i]!.image)) +
   '" alt="' +
   escapeHTML(products[i]!.name) +
   '">'

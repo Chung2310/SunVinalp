@@ -1,7 +1,7 @@
 import { ConfigError } from '../config/error'
 import type { ServerResponse } from 'node:http'
 import { readFileSync } from 'node:fs'
-import type { Product, Catalog } from '../../shared/models'
+import type { Product, Catalog, Job, NewsPost } from '../../shared/models'
 import { articles, articlePaths } from '../../shared/articles'
 import {
   groupPaths,
@@ -9,6 +9,7 @@ import {
   productPath,
   productCard,
   escapeHTML as esc,
+  imagePath,
   categoryLinks,
   normalize,
   money,
@@ -19,13 +20,63 @@ const template = readFileSync('dist/public/index.html', 'utf8')
 const contact = readFileSync('dist/public/lien-he.html', 'utf8')
 const sort =
   '<select aria-label="Sắp xếp" id="sort"><option value="">Thứ tự mặc định</option><option value="name">Tên A – Z</option><option value="up">Giá tăng dần</option><option value="down">Giá giảm dần</option></select>'
-const news = articles
-  .slice(0, 4)
-  .map(
-    ([title, n], i) =>
-      `<a style="--picture:url(/assets/b${n}.webp)" href="${articlePaths[i]}">${esc(title)}</a>`,
+function openings(jobs: Job[]) {
+  const rows = jobs.map(
+    (job, index) => `
+    <details class="opening"${index === 0 ? ' open' : ''}>
+      <summary>
+        <b>${esc(job.title)}</b>
+        <span><i data-lucide="map-pin" aria-hidden="true"></i>${esc(job.location)}</span>
+        <span><i data-lucide="wallet" aria-hidden="true"></i>${esc(job.salary || 'Lương thỏa thuận')}</span>
+        <i class="job-toggle" data-lucide="chevron-down" aria-hidden="true"></i>
+      </summary>
+      <div class="job-body">
+        <p>${esc(job.description)}</p>
+        <a class="cta" href="/lien-he?type=jobs&amp;job=${job.id}" aria-label="Ứng tuyển ngay – ${esc(job.title)}">Ứng tuyển ngay <i data-lucide="arrow-right" aria-hidden="true"></i></a>
+      </div>
+    </details>`,
   )
-  .join('')
+  return `<div class="job-list">${rows.join('')}</div>`
+}
+function published(post: NewsPost) {
+  if (!post.publishedAt) return ''
+  const date = new Date(post.publishedAt).toLocaleDateString('vi-VN', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  })
+  return `<time datetime="${esc(post.publishedAt)}">${date}</time>`
+}
+function stories(posts: NewsPost[]) {
+  if (!posts.length) return '<p>Chưa có bài viết.</p>'
+  const entry = (p: NewsPost, i: number) => `<a class="news-link" href="${esc(p.path)}">
+    <div class="news-cover"><img src="${esc(imagePath(p.image))}" alt="" ${i ? 'loading="lazy"' : ''}></div>
+    <div class="news-copy">${published(p)}<h3>${esc(p.title)}</h3>
+    ${i === 0 || i >= 4 ? '<p>' + esc(p.summary) + '</p>' : ''}
+    ${i === 0 ? '<span>Đọc tiếp <span aria-hidden="true">→</span></span>' : ''}</div></a>`
+  return (
+    '<div class="news-top">' +
+    entry(posts[0], 0) +
+    (posts.length > 1
+      ? '<div class="news-side">' +
+        posts
+          .slice(1, 4)
+          .map((p, i) => entry(p, i + 1))
+          .join('') +
+        '</div>'
+      : '') +
+    '</div>' +
+    (posts.length > 4
+      ? '<div class="news-archive">' +
+        posts
+          .slice(4)
+          .map((p, i) => entry(p, i + 4))
+          .join('') +
+        '</div>'
+      : '')
+  )
+}
 const organization = {
   '@type': 'Organization',
   name: 'Sun Vina',
@@ -45,10 +96,25 @@ export function origin(raw: string) {
     throw new ConfigError('SITE_URL phải là địa chỉ gốc của website')
   return u.origin
 }
-export function urls(all: Product[]) {
-  return ['/', '/lien-he', '/tin-tuc', ...groupPaths, ...articlePaths, ...all.map(productPath)]
+export function urls(all: Product[], posts: NewsPost[]) {
+  return [
+    '/',
+    '/lien-he',
+    '/tin-tuc',
+    ...groupPaths,
+    ...posts.map((p) => p.path),
+    ...articlePaths.slice(4),
+    ...all.map(productPath),
+  ]
 }
-export function page(raw: string, res: ServerResponse, catalog: Catalog, site: string) {
+export function page(
+  raw: string,
+  res: ServerResponse,
+  catalog: Catalog,
+  site: string,
+  jobs: Job[] = [],
+  posts: NewsPost[] = [],
+) {
   const url = new URL(site + raw),
     params = url.searchParams
   const path = url.pathname.replace(/\/+$/, '') || '/'
@@ -67,7 +133,7 @@ export function page(raw: string, res: ServerResponse, catalog: Catalog, site: s
     return reply(
       'application/xml',
       '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
-        urls(all)
+        urls(all, posts)
           .map((route) => '<url><loc>' + esc(site + route) + '</loc></url>')
           .join('') +
         '</urlset>',
@@ -100,7 +166,8 @@ export function page(raw: string, res: ServerResponse, catalog: Catalog, site: s
   const group = groupPaths.indexOf(path),
     post = articlePaths.indexOf(path)
   if (product && productPath(product) !== path) return redirect(productPath(product) + url.search)
-  if (url.pathname !== path && urls(all).includes(path)) return redirect(path + url.search)
+  const story = posts.find((p) => p.path === path)
+  if (url.pathname !== path && urls(all, posts).includes(path)) return redirect(path + url.search)
   const canonical = site + path
   let html = path === '/lien-he' ? contact : template
   let title = 'Sun Vina | Sản phẩm chăm sóc gia đình Tery'
@@ -135,7 +202,7 @@ export function page(raw: string, res: ServerResponse, catalog: Catalog, site: s
   const q = params.get('q')?.trim().slice(0, 120) || ''
   if (product) {
     const p = product
-    image = '/' + p.large
+    image = imagePath(p.large)
     title = p.name + ' | Sun Vina'
     description =
       p.name +
@@ -157,7 +224,7 @@ export function page(raw: string, res: ServerResponse, catalog: Catalog, site: s
       '@type': 'Product',
       name: p.name,
       description,
-      image: site + image,
+      image: new URL(image, site).href,
       sku: p.sku,
       url: canonical,
       category: groups[p.group],
@@ -173,26 +240,28 @@ export function page(raw: string, res: ServerResponse, catalog: Catalog, site: s
           }
         : {}),
     })
-  } else if (post >= 0) {
-    const [name, n, a, b] = articles[post]
-    image = '/assets/b' + n + '.webp'
+  } else if (story || post >= 4) {
+    const [name, n, a, b] = story
+      ? ([story.title, 0, story.summary, story.content] as const)
+      : articles[post]
+    image = story ? imagePath(story.image) : '/assets/b' + n + '.webp'
     title = name + ' | Sun Vina'
     description = a.length > 162 ? a.slice(0, 158).replace(/\s+\S*$/, '') + '…' : a
-    const trail =
-      post < 4
-        ? [
-            ['Tin tức', '/tin-tuc'],
-            [name, path],
-          ]
-        : [[name, path]]
-    main = `<section class="wrap page">${crumbs(trail)}<article class="post"><h1>${esc(name)}</h1><p>${esc(a)}</p><img src="${image}" alt="${esc(name)}"><p>${esc(b)}</p><a class="cta" href="/lien-he">Liên hệ Sun Vina</a></article></section>`
-    if (post < 4) {
+    const trail = story
+      ? [
+          ['Tin tức', '/tin-tuc'],
+          [name, path],
+        ]
+      : [[name, path]]
+    main = `<section class="wrap page${story ? ' news-detail' : ''}">${crumbs(trail)}<article class="post"><h1>${esc(name)}</h1>${story ? published(story) : ''}<p>${esc(a)}</p><img src="${esc(image)}" alt="${esc(name)}"><p>${esc(b)}</p>${story ? '<a href="/tin-tuc" class="news-back">← Xem tất cả tin tức</a>' : ''}<a class="cta" href="/lien-he">Liên hệ Sun Vina</a></article></section>`
+    if (story) {
       type = 'article'
       schema.push({
         '@type': 'Article',
         headline: name,
+        datePublished: story.publishedAt,
         description,
-        image: site + image,
+        image: new URL(image, site).href,
         author: organization,
         mainEntityOfPage: canonical,
       })
@@ -200,12 +269,15 @@ export function page(raw: string, res: ServerResponse, catalog: Catalog, site: s
   } else if (path === '/tin-tuc') {
     title = 'Tin tức và mẹo chăm sóc nhà cửa | Sun Vina'
     description = 'Mẹo giặt xả, lau sàn, rửa chén và chọn quà tặng cùng Sun Vina.'
-    main = `<section class="wrap block listing">${crumbs([['Tin tức', path]])}<h1>Tin tức và mẹo hay</h1><div class="stories">${news}</div></section>`
+    main = `<section class="wrap page news-list">${crumbs([['Tin tức', path]])}<h1>Tin tức và mẹo hay</h1><div class="stories">${stories(posts)}</div></section>`
   } else if (path === '/gio-hang') {
     title = 'Giỏ hàng | Sun Vina'
     description = 'Xem sản phẩm đã chọn và gửi đơn hàng cho Sun Vina.'
     main = `<section class="wrap basket-page">${crumbs([['Giỏ hàng', path]])}<h1>Giỏ hàng</h1><div id="basket"><noscript>Vui lòng bật JavaScript để xem giỏ hàng.</noscript></div></section>`
   } else if (path === '/lien-he') {
+    html = html.replace('<!--job-options-->', () =>
+      jobs.map((j) => `<option value="${j.id}">${esc(j.title)} · ${esc(j.location)}</option>`).join(''),
+    )
     title = 'Liên hệ Sun Vina | Tư vấn sản phẩm và hợp tác đại lý'
     description =
       'Gọi 0913 534 931 hoặc gửi yêu cầu tư vấn sản phẩm Tery, đặt hàng và nhận báo giá đại lý từ Sun Vina tại Bắc Ninh.'
@@ -253,8 +325,19 @@ export function page(raw: string, res: ServerResponse, catalog: Catalog, site: s
       })
     } else {
       schema.push({ '@type': 'WebSite', name: 'Sun Vina', url: site + '/' })
+      if (jobs.length)
+        html = html.replace(
+          /(<section id="jobs"[^>]*><h2>[^<]*<\/h2>)[^]*?<\/section>/,
+          (_, heading) => heading + openings(jobs) + '</section>',
+        )
       html = html
-        .replace('<div class="stories"></div>', () => '<div class="stories">' + news + '</div>')
+        .replace(
+          '<div class="stories"></div>',
+          () =>
+            '<div class="stories">' +
+            stories(posts.slice(0, 4)) +
+            '</div><a class="all-news" href="/tin-tuc">Xem tất cả tin tức →</a>',
+        )
         .replace(
           '<div id="photo"></div>',
           '<div id="photo" style="background-image:url(/assets/b4.webp);background-position:center 81%"></div>',
@@ -298,7 +381,7 @@ export function page(raw: string, res: ServerResponse, catalog: Catalog, site: s
  <meta property="og:locale" content="vi_VN"><meta property="og:site_name" content="Sun Vina">
  <meta property="og:type" content="${type}"><meta property="og:title" content="${esc(title)}">
  <meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${esc(canonical)}">
- <meta property="og:image" content="${esc(site + image)}"><meta name="twitter:card" content="summary_large_image">
+ <meta property="og:image" content="${esc(new URL(image, site).href)}"><meta name="twitter:card" content="summary_large_image">
  <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': schema }).replaceAll('<', '\\u003c')}</script>`
   html = html
     .replace(/<title>[^]*?<meta name="description"[^>]*>/, () => meta)

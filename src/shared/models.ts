@@ -29,7 +29,35 @@ export interface Lead {
   answers: { topic: string; message: string; cart: string; address: string; origin: string }
   intakeFields: Array<{ key: string; label: string; question: string; type: string; required: boolean }>
 }
+export interface NewsPost {
+  id: number
+  title: string
+  path: string
+  image: string
+  summary: string
+  content: string
+  active: boolean
+  publishedAt?: string
+}
+export interface Job {
+  id: number
+  title: string
+  location: string
+  salary: string
+  description: string
+  active: boolean
+}
+export const applicationStates = [
+  'Mới',
+  'Đã liên hệ',
+  'Phỏng vấn',
+  'Trúng tuyển',
+  'Không phù hợp',
+  'Đã hủy',
+]
+export const isApplication = (r: CustomerRequest<unknown>) => r.record.answers.topic === 'Ứng tuyển'
 export interface CustomerRequest<T = string> {
+  job?: Pick<Job, 'id' | 'title' | 'location'>
   id: number
   created: T
   kind: 'order' | 'contact'
@@ -42,6 +70,8 @@ export interface CustomerRequest<T = string> {
   paid: boolean
 }
 export interface Dashboard {
+  news: NewsPost[]
+  jobs: Job[]
   items: Product[]
   records: CustomerRequest[]
   orderStates: string[]

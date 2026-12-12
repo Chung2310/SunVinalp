@@ -5,6 +5,8 @@ import { extname, join } from 'node:path'
 import type { ServerResponse } from 'node:http'
 import { json } from './body'
 import { storefront, upload } from '../modules/products'
+import { listJobs } from '../modules/jobs'
+import { publishedNews } from '../modules/news'
 const mime: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css',
@@ -23,8 +25,14 @@ export async function serve(raw: string, res: ServerResponse) {
     !path.startsWith('/assets/') &&
     !path.startsWith('/uploads/') &&
     !/\.(js|css)$/.test(path)
-  )
-    return page(raw, res, await storefront(), site)
+  ) {
+    const [catalog, jobs, news] = await Promise.all([
+      storefront(),
+      /^\/(index\.html|lien-he)?\/*$/.test(path) ? listJobs() : [],
+      publishedNews(path),
+    ])
+    return page(raw, res, catalog, site, jobs, news)
+  }
   if (path === '/products.js') {
     res.writeHead(200, { 'Content-Type': mime['.js'], 'Cache-Control': 'no-store' })
     return res.end('const products=' + JSON.stringify(await storefront()))

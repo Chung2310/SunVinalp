@@ -38,6 +38,9 @@ npm start
 
 - Sản phẩm cho phép thêm, chỉnh giá, mã, ảnh JPG, PNG hoặc WebP và ẩn khỏi cửa hàng. Để trống giá để hiển thị Liên hệ. Tải lại trang cửa hàng để xem thay đổi.
 - Đơn hàng lưu lại các sản phẩm, số lượng và giá tại thời điểm gửi. Chọn Chi tiết để chốt số tiền, cập nhật giao hàng, đánh dấu thanh toán hoặc ghi chú. Chỉ đánh dấu đã thanh toán sau khi đối soát thực tế.
+- Tin tức lưu bài viết trong `news_posts`. Bốn bài có sẵn được nạp một lần theo ID, giữ nguyên đường dẫn và các chỉnh sửa của admin. Nhập tiêu đề, mô tả ngắn, nội dung dạng văn bản và chọn ảnh bìa nếu cần. Bật “Đăng công khai” để xuất bản. Bỏ chọn để lưu nháp hoặc ẩn khỏi trang chủ, danh sách tin tức, đường dẫn trực tiếp và sitemap. Trang chủ hiển thị tối đa bốn bài theo ngày đăng lần đầu. Đổi tiêu đề giữ nguyên URL.
+- Tuyển dụng cho phép thêm hoặc sửa vị trí, nơi làm việc, lương và mô tả. Bỏ chọn “Đăng tin và nhận ứng tuyển” để đóng tin. Tin được lưu trong `recruitment_jobs`. Trang chủ vẫn nhận ứng tuyển tự do khi không có vị trí mở.
+- Ứng viên hiển thị cả hồ sơ cũ có chủ đề “Ứng tuyển”. Chọn số ứng viên của một tin để lọc hồ sơ, mở Chi tiết để đổi trạng thái và ghi chú nội bộ. Hồ sơ lưu tên vị trí và nơi làm việc tại thời điểm gửi. Thông tin ứng tuyển dùng luồng đồng bộ Lead hiện có, ghi chú nội bộ chỉ lưu trong MongoDB.
 - Liên hệ chứa các yêu cầu còn lại. Nút làm mới lấy dữ liệu mới nhất.
 
 ## MongoDB
@@ -50,7 +53,13 @@ Khi khởi động, máy chủ tự bổ sung các ID còn thiếu trong `produc
 
 Log `products.seeded` ghi số bản ghi mới (`inserted`) và số đã có (`skipped`). Script giữ nguyên sản phẩm đã chỉnh, kể cả sản phẩm ẩn. Nếu xóa hẳn một ID gốc, lần nạp sau sẽ khôi phục sản phẩm đó. Muốn ngừng bán, hãy ẩn trong admin. Khi cập nhật tệp JSON, giữ nguyên thứ tự và chỉ thêm sản phẩm ở cuối vì ID phụ thuộc vị trí. Nếu ID đã được admin sử dụng, script sẽ bỏ qua.
 
-Sao lưu database sunvina cùng thư mục data chứa ảnh tải lên. Không công khai data hoặc .env. Khi dùng HTTPS, đặt COOKIE_SECURE=true và giữ nguyên Host gốc tại reverse proxy.
+### Ảnh sản phẩm và tin tức
+
+Đặt `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` và `CLOUDINARY_API_SECRET` trong `.env` của máy chủ rồi khởi động lại. Admin nhận ảnh JPG, PNG hoặc WebP tối đa 12 MB. Trình duyệt chuyển ảnh thành JPEG, giới hạn cạnh dài ở 1200 px. Máy chủ nhận tối đa 2 MB sau chuyển đổi, ký yêu cầu tải lên Cloudinary và lưu URL HTTPS trong MongoDB. Ảnh mới có mã bắt đầu bằng `sunvina/products/` hoặc `sunvina/news/`.
+
+Nếu tải ảnh thất bại, thay đổi chưa được lưu. Vẫn có thể lưu nội dung khi không chọn ảnh mới. Thay ảnh không tự xóa ảnh trước đó trên Cloudinary. Ảnh có sẵn trong `public/assets` và ảnh cũ trong `data` vẫn dùng đường dẫn cũ.
+
+Sao lưu database sunvina cùng thư mục data. Không công khai data hoặc .env. Khi dùng HTTPS, đặt COOKIE_SECURE=true và giữ nguyên Host gốc tại reverse proxy.
 
 ## Kết nối Igen ERP
 

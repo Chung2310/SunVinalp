@@ -1,8 +1,9 @@
-import { escapeHTML, productPath } from '../../shared/links'
+import { escapeHTML, imagePath, productPath } from '../../shared/links'
 import './consultation'
 import { $, money } from '../dom'
 import { cart, change, icons, modal, photo } from './cart'
 import { home } from './catalog'
+import { productVideos } from './videos'
 import './checkout'
 const params = new URLSearchParams(location.search)
 function row(ids: number[]) {
@@ -45,12 +46,7 @@ function landing() {
         `<section class="block"><h2>${title}</h2><div class="band" style="--picture:url(assets/b${n}.webp)"><b>Tery</b>${title}</div><div class="shelf"><button aria-label="Trước" data-step="-1">‹</button>${row(ids)}<button aria-label="Sau" data-step="1">›</button></div></section>`,
     )
     .join('')
-  $('.movies').innerHTML = ['Nước rửa chén', 'Nước lau sàn', 'Giặt xả', 'Nước xả vải', 'Nước giặt']
-    .map(
-      (t, i) =>
-        `<article><video controls playsinline preload="none" poster="/assets/poster${i}.jpg" aria-label="${t}" src="/assets/show${i}.mp4"></video>${t} Tery</article>`,
-    )
-    .join('')
+  productVideos()
   $('#stars').innerHTML = [1, 2, 3, 4, 5]
     .map((n) => `<a href="/lien-he?review=${n}" aria-label="${n} sao">★</a>`)
     .join('')
@@ -105,7 +101,8 @@ document.addEventListener('click', (e) => {
       left: +d.step * b.parentElement!.clientWidth,
       behavior: 'smooth',
     })
-  if (d.zoom) modal('<img src="/' + products[+d.zoom]!.large + '" alt="Tery">', true)
+  if (d.zoom)
+    modal('<img src="' + escapeHTML(imagePath(products[+d.zoom]!.large)) + '" alt="Tery">', true)
   if (d.record === '0')
     modal(
       '<h3>Đăng ký doanh nghiệp</h3><p>Công ty Cổ phần Phát triển Thương mại và Đầu tư Sun Vina</p><p>Mã số doanh nghiệp 2301428314</p><p>Đăng ký lần đầu ngày 13/10/2026</p><p>Trụ sở tại Phố Sen, Thôn Ngọc Quan, Xã Lâm Thao, Thành phố Bắc Ninh.</p>',

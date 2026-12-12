@@ -1,5 +1,5 @@
 import type { Product } from '../../shared/models'
-import { escapeHTML, groupPaths, groups, money, productCard } from '../../shared/links'
+import { escapeHTML, imagePath, groupPaths, groups, money, productCard } from '../../shared/links'
 import { articlePaths } from '../../shared/articles'
 export function productHTML(p: Product, all: Product[]) {
   const i = p.id,
@@ -11,7 +11,7 @@ export function productHTML(p: Product, all: Product[]) {
     'Phân loại quần áo theo màu. Chọn lượng nước giặt theo tải trọng và hướng dẫn trên bao bì. Chọn chương trình phù hợp với chất vải.',
     'Cho vào ngăn nước xả của máy hoặc hòa vào nước ở lần xả cuối khi giặt tay. Tránh đổ trực tiếp lên quần áo.',
   ]
-  return `<div class="single"><button data-zoom="${i}" aria-label="Phóng to"><img fetchpriority="high" src="/${p.large}" alt="${escapeHTML(p.name)}"></button><div><a href="${groupPaths[p.group]}">${groups[p.group]}</a><h1>${escapeHTML(p.name)}</h1><b class="price">${money(p.price)}</b><p>${p.price ? (p.code ? 'Mã bảng giá ' + p.code : 'Giá niêm yết') : 'Liên hệ Sun Vina để nhận báo giá theo số lượng.'}</p>
+  return `<div class="single"><button data-zoom="${i}" aria-label="Phóng to"><img fetchpriority="high" src="${escapeHTML(imagePath(p.large))}" alt="${escapeHTML(p.name)}"></button><div><a href="${groupPaths[p.group]}">${groups[p.group]}</a><h1>${escapeHTML(p.name)}</h1><b class="price">${money(p.price)}</b><p>${p.price ? (p.code ? 'Mã bảng giá ' + p.code : 'Giá niêm yết') : 'Liên hệ Sun Vina để nhận báo giá theo số lượng.'}</p>
  <p>Mã sản phẩm ${escapeHTML(p.sku)}${p.net ? ' · Khối lượng tịnh ' + escapeHTML(p.net) : ''}</p>
  <label>Số lượng <input id="qty" type="number" value="1" min="1" max="999" required></label>
  <div class="line"><button class="cta" id="put">Thêm vào giỏ</button><button class="cta" id="buy">Mua ngay</button></div>

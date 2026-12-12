@@ -1,7 +1,6 @@
 import { catalog, nextId } from '../db/mongo'
-import { random } from './auth'
+import { savePhoto } from '../integrations/cloudinary'
 import type { Product, Input, Catalog } from '../../shared/models'
-import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { env } from '../config/env'
 const dir = env.dir
@@ -42,12 +41,9 @@ export async function product(d: Input) {
   if (!p.name || !p.sku || ![1, 2, 3, 4].includes(p.group) || p.price === 0) return
   if (p.sku !== old.sku && (await catalog.findOne({ sku: p.sku }))) return
   if (d.photo) {
-    if (typeof d.photo !== 'string' || !d.photo.startsWith('data:image/jpeg;base64,')) return
-    const bytes = Buffer.from(d.photo.split(',')[1], 'base64')
-    if (bytes.length > 2000000 || bytes[0] !== 255 || bytes[1] !== 216 || bytes[2] !== 255) return
-    const file = random() + '.jpg'
-    writeFileSync(join(dir, file), bytes)
-    p.image = p.large = 'uploads/' + file
+    const image = await savePhoto(d.photo, 'products')
+    if (!image) return
+    p.image = p.large = image
   }
   if (id == null) {
     p.id = await nextId(catalog)

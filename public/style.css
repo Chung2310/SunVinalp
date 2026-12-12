@@ -80,7 +80,7 @@ input {
 form:focus-within {
   border-color: var(--green);
 }
-form button {
+header form button {
   background: var(--green);
   color: white;
   border-radius: 50%;
@@ -110,14 +110,21 @@ form button {
   padding-left: 28px;
   border-left: 1px solid #ddd;
 }
-sup {
+.cart sup {
   position: absolute;
-  top: -6px;
-  left: 48px;
+  top: -7px;
+  left: 68px;
+  transform: translateX(-100%);
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 3px;
   background: #ed8414;
-  border-radius: 50%;
+  border-radius: 999px;
   font-size: 11px;
-  width: 19px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
   color: white;
 }
 nav,
@@ -238,7 +245,7 @@ h1 span {
   gap: 16px;
 }
 .cta:hover,
-form button:hover,
+header form button:hover,
 #more:hover {
   background: var(--deep);
 }
@@ -636,14 +643,14 @@ body:has(dialog[open]) {
     border: 0;
     padding: 0;
   }
-  sup {
-    left: 18px;
+  .cart sup {
+    left: 38px;
   }
   form {
     order: 4;
     width: 100%;
   }
-  form button {
+  header form button {
     height: 31px;
     width: 31px;
   }

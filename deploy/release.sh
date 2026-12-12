@@ -44,6 +44,12 @@ compose pull sunvina
 compose run --rm --no-deps -T sunvina node --input-type=module - "$stage" <<'NODE'
 import {MongoClient} from 'mongodb'
 const e=process.env
+for (const [service, keys] of Object.entries({
+  Cloudinary: ['CLOUDINARY_CLOUD_NAME','CLOUDINARY_API_KEY','CLOUDINARY_API_SECRET'],
+  ERP: ['ERP_URL','ERP_EMAIL','ERP_PASSWORD']
+})) {
+  console.log(service+' configuration: '+(keys.every(key=>e[key]?.trim())?'present':'incomplete'))
+}
 for(const name of ['PORT','MONGODB_URI','ADMIN_USERNAME','ADMIN_PASSWORD','JWT_SECRET']){
  if(!e[name]?.trim())throw Error('Missing '+name)
 }

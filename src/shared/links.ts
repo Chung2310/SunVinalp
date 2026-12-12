@@ -1,4 +1,8 @@
 import type { Product } from './models'
+export function imagePath(path: string) {
+  if (path.startsWith('https://res.cloudinary.com/')) return path
+  return '/' + path.replace(/^\/+/, '')
+}
 export const groups = ['Tất cả', 'Nước rửa chén', 'Nước lau sàn', 'Giặt & giặt xả', 'Nước xả vải']
 export const groupPaths = [
   '/san-pham',
@@ -24,7 +28,7 @@ export const escapeHTML = (value: string) =>
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#39;')
 export const productCard = (p: Product) =>
-  `<article class="card"><a href="${productPath(p)}"><img src="/${p.image}" alt="${escapeHTML(p.name)}" loading="lazy" width="300" height="300">${escapeHTML(p.name)}</a><div class="line"><span class="price">${money(p.price)}</span><button class="add" data-add="${p.id}" aria-label="Thêm vào giỏ"><i data-lucide="shopping-bag"></i></button></div></article>`
+  `<article class="card"><a href="${productPath(p)}"><img src="${escapeHTML(imagePath(p.image))}" alt="${escapeHTML(p.name)}" loading="lazy" width="300" height="300">${escapeHTML(p.name)}</a><div class="line"><span class="price">${money(p.price)}</span><button class="add" data-add="${p.id}" aria-label="Thêm vào giỏ"><i data-lucide="shopping-bag"></i></button></div></article>`
 export const categoryLinks = (current = -1) =>
   groups
     .map(
