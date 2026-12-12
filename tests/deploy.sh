@@ -8,6 +8,7 @@ export GHCR_TOKEN=test SSH_HOST=host SSH_USER=test RUNNER_TEMP="$root" SSH_PORT=
 IMAGE_REF="ghcr.io/demo/sunvina@sha256:$(printf '1%.0s' {1..64})"
 export IMAGE_REF
 ssh() {
+  [[ $1 == -l && $2 == test && ${*: -2:1} == host ]] || return 1
   [[ "$*" == *"UserKnownHostsFile=$RUNNER_TEMP/sunvina_known_hosts"* ]] || return 1
   if [[ -s $RUNNER_TEMP/sunvina_known_hosts ]]; then
     [[ "$*" == *StrictHostKeyChecking=yes* ]] || return 1
@@ -19,7 +20,8 @@ ssh() {
 }
 export -f ssh
 bash deploy/upload.sh
-bash deploy/upload.sh
+SSH_USER=$'  test\r\n' SSH_HOST=$'host\n' bash deploy/upload.sh
+SSH_USER='test@host' SSH_HOST='ssh://host:22' bash deploy/upload.sh
 echo 'Upload simulation passed'
 sed "s|^root=.*|root='$root'|" deploy/release.sh > "$root/script.sh"
 docker(){
