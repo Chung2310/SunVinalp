@@ -58,6 +58,8 @@ try {
  try { await client.db().command({ping:1}) } finally { await client.close() }
 } catch { console.error('MongoDB check failed'); process.exit(1) }
 NODE
+# Run the same idempotent catalog initialization while the previous container is still serving.
+compose run --rm --no-deps -T sunvina node dist/seed-products.mjs
 previous=$(readlink -f "$root/current" || true)
 start() {
   # Tag the verified digest locally. Never pull a moving branch tag during deployment.
@@ -72,6 +74,9 @@ start() {
 }
 if ! start; then
   echo "New release failed health check" >&2
+  # Keep only structured event names and reason codes before Compose removes the container.
+  docker logs --tail 30 "$CONTAINER_NAME" 2>&1 |
+    grep -Eo '"(event|reason)":"[a-zA-Z0-9_.-]{1,80}"' >&2 || true
   if [[ $previous == "$root/releases/"* && -s $previous/image.ref ]]; then
     cd "$previous"
     if ! grep -Fxq "CONTAINER_NAME=sunvinalp-$stage" .env; then
