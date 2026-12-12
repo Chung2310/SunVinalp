@@ -18,9 +18,9 @@ jobs:
     outputs:
       image: ${{ steps.publish.outputs.image }}
     env:
-      SUNVINA_IMAGE: sunvina:ci
+      SUNVINA_IMAGE: sunvinalp:ci
       COMPOSE_PROJECT_NAME: sunvina-ci
-      CONTAINER_NAME: sunvina-ci
+      CONTAINER_NAME: sunvinalp-ci
     steps:
       - uses: actions/checkout@v4
         with:
@@ -31,7 +31,7 @@ jobs:
         with:
           context: .
           load: true
-          tags: sunvina:ci
+          tags: sunvinalp:ci
           cache-from: type=gha,scope=sunvina
           cache-to: type=gha,scope=sunvina,mode=max
       - name: Run container with isolated MongoDB
@@ -50,8 +50,8 @@ jobs:
           set -euo pipefail
           repo="ghcr.io/${GITHUB_REPOSITORY,,}"
           tag="$repo:sha-$GITHUB_SHA"
-          docker tag sunvina:ci "$tag"
-          docker tag sunvina:ci "$repo:$GITHUB_REF_NAME"
+          docker tag sunvinalp:ci "$tag"
+          docker tag sunvinalp:ci "$repo:$GITHUB_REF_NAME"
           docker push "$tag"
           docker push "$repo:$GITHUB_REF_NAME"
           ref=$(docker image inspect "$tag" --format '{{range .RepoDigests}}{{println .}}{{end}}' | grep -F "$repo@sha256:" | head -n1)

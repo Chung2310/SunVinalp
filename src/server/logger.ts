@@ -15,6 +15,8 @@ export function withRecord<T>(recordId: number, trigger: 'admin' | 'auto', run: 
 }
 
 interface Fields {
+  inserted?: number
+  skipped?: number
   method?: string
   route?: string
   status?: number
@@ -65,6 +67,8 @@ export function createLogger(
     if (levels.indexOf(level) < (threshold < 0 ? 1 : threshold)) return
     // Never serialize request, response, exception or business objects.
     const {
+      inserted,
+      skipped,
       method,
       route,
       status,
@@ -87,6 +91,8 @@ export function createLogger(
         service: 'sunvina',
         level,
         event,
+        inserted,
+        skipped,
         recordId,
         ...context.getStore(),
         method,

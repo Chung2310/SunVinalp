@@ -12,8 +12,11 @@ root="/opt/sunvina/$stage"
 release=$PWD
 [[ $release == "$root/releases/"* && -s .env && -s docker-compose.yml ]]
 [[ $image =~ ^ghcr.io/[a-z0-9._/-]+@sha256:[a-f0-9]{64}$ ]]
-export CONTAINER_NAME="sunvina-$stage"
-export COMPOSE_PROJECT_NAME="$CONTAINER_NAME"
+export CONTAINER_NAME="sunvinalp-$stage"
+# Keep the Compose project stable so existing app_data volumes are reused.
+export COMPOSE_PROJECT_NAME="sunvina-$stage"
+branch=develop
+if [[ $stage == production ]]; then branch=production; fi
 exec 9>"$root/.deploy.lock"
 flock -w 60 9
 chmod 600 .env
@@ -26,6 +29,10 @@ compose() {
   docker compose --project-name "$COMPOSE_PROJECT_NAME" --env-file .env -f docker-compose.yml "$@"
 }
 export SUNVINA_IMAGE="$image"
+# Keep manual Compose commands in the release directory consistent with CI.
+sed -i -E '/^[[:space:]]*(export[[:space:]]+)?(CONTAINER_NAME|COMPOSE_PROJECT_NAME|SUNVINA_IMAGE)[[:space:]]*=/d' .env
+printf '\nCONTAINER_NAME=%s\nCOMPOSE_PROJECT_NAME=%s\nSUNVINA_IMAGE=%s\n' \
+  "$CONTAINER_NAME" "$COMPOSE_PROJECT_NAME" "${image%@*}:$branch" >> .env
 # Persist the binding in this release so manual restarts and rollbacks use the same port mapping.
 if [[ $stage == staging ]]; then
   sed -i -E '/^[[:space:]]*(export[[:space:]]+)?SUNVINA_BIND[[:space:]]*=/d' .env
@@ -53,12 +60,23 @@ try {
 NODE
 previous=$(readlink -f "$root/current" || true)
 start() {
-  compose up --no-build --no-deps --pull never -d --wait --wait-timeout 110 sunvina
+  # Tag the verified digest locally. Never pull a moving branch tag during deployment.
+  local ref="$SUNVINA_IMAGE"
+  SUNVINA_IMAGE="${ref%@*}:$branch"
+  docker tag "$ref" "$SUNVINA_IMAGE" || return 1
+  compose up --no-build --no-deps --force-recreate --pull never -d --wait --wait-timeout 110 sunvina || return 1
+  local expected actual
+  expected=$(docker image inspect --format '{{.Id}}' "$ref") || return 1
+  actual=$(docker inspect --format '{{.Image}}' "$CONTAINER_NAME") || return 1
+  [[ -n $expected && $actual == "$expected" ]]
 }
 if ! start; then
   echo "New release failed health check" >&2
   if [[ $previous == "$root/releases/"* && -s $previous/image.ref ]]; then
     cd "$previous"
+    if ! grep -Fxq "CONTAINER_NAME=sunvinalp-$stage" .env; then
+      CONTAINER_NAME="sunvina-$stage"
+    fi
     SUNVINA_IMAGE=$(cat image.ref)
     if ! docker image inspect "$SUNVINA_IMAGE" >/dev/null 2>&1 && ! compose pull sunvina; then
       echo "Rollback failed: previous image unavailable" >&2

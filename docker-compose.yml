@@ -1,7 +1,7 @@
 services:
   sunvina:
-    image: ${SUNVINA_IMAGE:-sunvina:local}
-    container_name: ${CONTAINER_NAME:-sunvina}
+    image: ${SUNVINA_IMAGE:-sunvinalp:local}
+    container_name: ${CONTAINER_NAME:-sunvinalp}
     init: true
     restart: unless-stopped
     stop_grace_period: 30s
@@ -17,7 +17,9 @@ services:
     volumes:
       - app_data:/app/data
     networks:
-      - default_network
+      default_network:
+        aliases:
+          - "${COMPOSE_PROJECT_NAME:-sunvina}"
     extra_hosts:
       - "host.docker.internal:host-gateway"
     security_opt:

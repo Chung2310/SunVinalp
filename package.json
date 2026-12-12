@@ -1,6 +1,7 @@
 {
   "private": true,
   "scripts": {
+    "seed:products": "node --env-file-if-exists=.env --import tsx scripts/seed-products.ts",
     "dev": "node --env-file-if-exists=.env --watch-path=src --watch-path=public --import tsx scripts/dev.ts",
     "typecheck": "tsc --noEmit",
     "build": "npm run typecheck && tsx scripts/build.ts",

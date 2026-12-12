@@ -15,4 +15,5 @@ docker compose config --quiet
 docker compose up -d --no-build --wait --wait-timeout 150
 docker compose exec -T sunvina sh -ec 'test "$(id -u)" != 0 && test -w /app/data && test ! -e /app/.env && test ! -e /app/src'
 docker compose exec -T sunvina node --input-type=module < deploy/smoke.mjs
-docker image inspect sunvina:ci --format 'Image size: {{.Size}} bytes'
+docker compose exec -T sunvina node dist/seed-products.mjs | grep -F '"inserted":0,'
+docker image inspect sunvinalp:ci --format 'Image size: {{.Size}} bytes'

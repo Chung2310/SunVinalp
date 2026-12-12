@@ -25,7 +25,12 @@ Docker Compose tự nạp docker-compose.override.yml khi chạy như trên. B�
 | Push production | Đẩy image GHCR, triển khai production tại /opt/sunvina/production, PORT trong ENV_FILE_PROD |
 | Chạy thủ công Sun Vina Docker image check | Build và thử container, không phát hành |
 
-Image được gắn tag theo nhánh và sha-<commit>. VPS dùng digest của chính image đã kiểm tra. Không có thao tác triển khai khi tạo pull request. Có thể cấu hình phê duyệt môi trường production trong GitHub Environments.
+| Môi trường | Image trong Docker | Container | Dự án Compose |
+| --- | --- | --- | --- |
+| Staging | `ghcr.io/chung2310/sunvinalp:develop` | `sunvinalp-staging` | `sunvina-staging` |
+| Production | `ghcr.io/chung2310/sunvinalp:production` | `sunvinalp-production` | `sunvina-production` |
+
+CI đẩy tag nhánh và tag theo commit. VPS tải đúng digest đã kiểm thử, gắn tag nhánh trên máy chủ và đối chiếu ID image của container sau khi khởi động. Khi khôi phục, VPS gắn lại tag cho digest lưu trong `image.ref` của bản trước. Tên dự án Compose được giữ nguyên để dùng lại volume và làm bí danh DNS cho proxy cũ. Pull request chỉ chạy kiểm thử.
 
 ## Chuẩn bị VPS
 
@@ -38,11 +43,11 @@ docker network inspect default_network >/dev/null 2>&1 || docker network create 
 
 Trên VPS, pipeline chỉ sử dụng docker-compose.yml. MongoDB phải kết nối được từ mạng của container. Nếu dùng MongoDB trong Docker, tham gia cùng mạng và đặt MONGODB_URI theo tên DNS thực tế của dịch vụ. Nếu dùng MongoDB trên host Linux, có thể dùng host.docker.internal khi dịch vụ cho phép truy cập từ mạng Docker. localhost trong container là chính container. Tách database staging và production. Không trỏ vào database igen-erp.
 
-Đặt PORT riêng cho từng môi trường nếu dùng chung VPS, ví dụ 4317 cho production và 4318 cho staging. Reverse proxy HTTPS trên host chuyển tới 127.0.0.1:<PORT> và giữ nguyên Host gốc. Nếu proxy chạy trong cùng mạng Docker, dùng sunvina-production:<PORT> hoặc sunvina-staging:<PORT> theo cấu hình mỗi môi trường. Bảo vệ endpoint công khai bằng giới hạn tần suất tại proxy. Ứng dụng cũng giới hạn gửi biểu mẫu theo IP kết nối nên các lượt đi qua một proxy có thể dùng chung hạn mức.
+Đặt PORT riêng cho từng môi trường nếu dùng chung VPS, ví dụ 4317 cho production và 4318 cho staging. Reverse proxy HTTPS trên host chuyển tới 127.0.0.1:<PORT> và giữ nguyên Host gốc. Nếu proxy chạy trong cùng mạng Docker, dùng sunvinalp-production:<PORT> hoặc sunvinalp-staging:<PORT> theo cấu hình mỗi môi trường. Bảo vệ endpoint công khai bằng giới hạn tần suất tại proxy. Ứng dụng cũng giới hạn gửi biểu mẫu theo IP kết nối nên các lượt đi qua một proxy có thể dùng chung hạn mức.
 
 ### Truy cập staging bằng IP
 
-Khi triển khai staging, CI đặt `SUNVINA_BIND=0.0.0.0` cho Docker Compose, kể cả khi `ENV_FILE` cũ đặt địa chỉ loopback. Với `PORT=3016`, mở `http://<IP-VPS>:3016/` từ máy khác. Kiểm tra bằng `docker port sunvina-staging` trên VPS và thử đường dẫn `/healthz` từ bên ngoài. Giới hạn kết nối TCP đến cổng này cho các IP cần thử nghiệm nếu có thể. Dùng HTTPS để đăng nhập quản trị.
+Khi triển khai staging, CI đặt `SUNVINA_BIND=0.0.0.0` cho Docker Compose, kể cả khi `ENV_FILE` cũ đặt địa chỉ loopback. Với `PORT=3016`, mở `http://<IP-VPS>:3016/` từ máy khác. Kiểm tra bằng `docker port sunvinalp-staging` trên VPS và thử đường dẫn `/healthz` từ bên ngoài. Giới hạn kết nối TCP đến cổng này cho các IP cần thử nghiệm nếu có thể. Dùng HTTPS để đăng nhập quản trị.
 
 Production và máy phát triển mặc định dùng `127.0.0.1`. CI lưu địa chỉ mở cổng vào tệp `.env` riêng của mỗi bản staging trên VPS. Khi khôi phục phiên bản cũ, Docker dùng lại cấu hình của phiên bản đó.
 
@@ -69,8 +74,8 @@ Mỗi đợt triển khai nằm trong releases/<run>-<attempt> của môi trư�
 current trỏ tới bản thành công, previous trỏ tới bản trước đó. Mỗi bản có .env riêng chỉ người triển khai đọc được. Giữ kín thư mục releases và dọn các bản cũ theo quy trình lưu trữ của máy chủ. Để quay lại một phiên bản mã nguồn đã xác định, revert commit trên nhánh tương ứng và chạy pipeline. Việc khôi phục container không khôi phục dữ liệu đã ghi vào MongoDB.
 
 ~~~sh
-docker ps --filter name=sunvina
-docker logs --tail=80 sunvina-production
+docker ps --filter name=sunvinalp
+docker logs --tail=80 sunvinalp-production
 curl -fsS http://127.0.0.1:4317/healthz
 ~~~
 

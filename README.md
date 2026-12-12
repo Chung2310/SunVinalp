@@ -42,7 +42,13 @@ npm start
 
 ## MongoDB
 
-MONGODB_URI mặc định là mongodb://localhost:27017/sunvina. Nếu máy chủ MongoDB yêu cầu xác thực, đặt MONGODB_USER, MONGODB_PASSWORD và MONGODB_AUTH_SOURCE (mặc định admin). Collection products được nhập từ src/server/db/products.json khi rỗng. Collection requests lưu đơn hàng và liên hệ, counters cấp số thứ tự.
+MONGODB_URI trong tệp mẫu là mongodb://localhost:27017/sunvina. Nếu máy chủ MongoDB yêu cầu xác thực, đặt MONGODB_USER, MONGODB_PASSWORD và MONGODB_AUTH_SOURCE (mặc định admin). Collection requests lưu đơn hàng và liên hệ, counters cấp số thứ tự.
+
+### Nạp sản phẩm
+
+Khi khởi động, máy chủ tự bổ sung các ID còn thiếu trong `products` từ `src/server/db/products.json`. Để chạy riêng, dùng `npm run seed:products` tại thư mục dự án sau khi cài thư viện và cấu hình MongoDB trong `.env`. Với container staging đã cập nhật, chạy `docker exec sunvinalp-staging node dist/seed-products.mjs`.
+
+Log `products.seeded` ghi số bản ghi mới (`inserted`) và số đã có (`skipped`). Script giữ nguyên sản phẩm đã chỉnh, kể cả sản phẩm ẩn. Nếu xóa hẳn một ID gốc, lần nạp sau sẽ khôi phục sản phẩm đó. Muốn ngừng bán, hãy ẩn trong admin. Khi cập nhật tệp JSON, giữ nguyên thứ tự và chỉ thêm sản phẩm ở cuối vì ID phụ thuộc vị trí. Nếu ID đã được admin sử dụng, script sẽ bỏ qua.
 
 Sao lưu database sunvina cùng thư mục data chứa ảnh tải lên. Không công khai data hoặc .env. Khi dùng HTTPS, đặt COOKIE_SECURE=true và giữ nguyên Host gốc tại reverse proxy.
 

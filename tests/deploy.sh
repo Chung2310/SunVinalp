@@ -5,7 +5,7 @@ root=$(mktemp -d "$base/release-XXXXXX")
 export root
 trap 'cd "$base" && rm -rf -- "$root"' EXIT
 export GHCR_TOKEN=test SSH_HOST=host SSH_USER=test RUNNER_TEMP="$root" SSH_PORT=22 SSH_KEY=key ENV_FILE_CONTENT=dummy GITHUB_RUN_ID=41 GITHUB_RUN_ATTEMPT=1 DEPLOY_ENV=staging GITHUB_ACTOR=chung2310
-IMAGE_REF="ghcr.io/demo/sunvina@sha256:$(printf '1%.0s' {1..64})"
+IMAGE_REF="ghcr.io/chung2310/sunvinalp@sha256:$(printf '1%.0s' {1..64})"
 export IMAGE_REF
 ssh() {
   [[ $1 == -l && $2 == test && ${*: -2:1} == host ]] || return 1
@@ -26,11 +26,20 @@ echo 'Upload simulation passed'
 sed "s|^root=.*|root='$root'|" deploy/release.sh > "$root/script.sh"
 docker(){
  if [[ $1 == login ]]; then cat >/dev/null; return 0; fi
+ if [[ $1 == tag ]]; then
+   printf '%s\n' "$2" > "$root/digest"
+   echo "$3" > "$root/tag"
+   return 0
+ fi
+ if [[ $1 == image && $2 == inspect && $3 == --format ]]; then echo "$5"; return 0; fi
+ if [[ $1 == inspect ]]; then cat "$root/digest"; return 0; fi
  if [[ "$*" == *' run '* ]]; then cat >/dev/null; return "$PREFLIGHT"; fi
  if [[ "$*" == *' up '* ]]; then
    grep '^SUNVINA_BIND=' .env >> "$root/bind"
-   echo "$SUNVINA_IMAGE" >> "$root/up"
-   if [[ $FAIL_REF == all || $SUNVINA_IMAGE == "$FAIL_REF" ]]; then return 1; fi
+   [[ $SUNVINA_IMAGE == "$(cat "$root/tag")" ]] || return 1
+   echo "$SUNVINA_IMAGE $CONTAINER_NAME $COMPOSE_PROJECT_NAME" > "$root/names"
+   cat "$root/digest" >> "$root/up"
+   if [[ $FAIL_REF == all || $(cat "$root/digest") == "$FAIL_REF" ]]; then return 1; fi
  fi
  return 0
 }
@@ -47,9 +56,11 @@ deploy(){
  bash "$root/script.sh" "${2:-staging}" "$IMAGE_REF" demo </dev/null
 }
 deploy 1
+[[ $(cat "$root/names") == 'ghcr.io/chung2310/sunvinalp:develop sunvinalp-staging sunvina-staging' ]]
+grep -Fxq 'SUNVINA_IMAGE=ghcr.io/chung2310/sunvinalp:develop' .env
 [[ $(cat "$root/bind") == SUNVINA_BIND=0.0.0.0 ]]
 before=$IMAGE_REF
-IMAGE_REF="ghcr.io/demo/sunvina@sha256:$(printf '2%.0s' {1..64})"
+IMAGE_REF="ghcr.io/chung2310/sunvinalp@sha256:$(printf '2%.0s' {1..64})"
 FAIL_REF=$IMAGE_REF
 if deploy 2; then exit 1; fi
 [[ $(tail -1 "$root/bind") == SUNVINA_BIND=0.0.0.0 ]]
@@ -69,5 +80,6 @@ if deploy 5; then exit 1; else status=$?; fi
 echo 'Rollback failure returned a distinct error'
 FAIL_REF=none
 deploy 6 production
+[[ $(cat "$root/names") == 'ghcr.io/chung2310/sunvinalp:production sunvinalp-production sunvina-production' ]]
 [[ $(tail -1 "$root/bind") == SUNVINA_BIND=127.0.0.1 ]]
 echo 'Staging publishes IPv4 while production and rollback use their own configuration'
