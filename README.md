@@ -2,6 +2,12 @@
 
 Xem [hướng dẫn Docker và CI/CD](DEPLOY.md) để chạy bằng Docker Compose hoặc triển khai từ GitHub Actions lên staging và production.
 
+## Nhật ký máy chủ
+
+Khi chạy Node, mỗi sự kiện xuất thành một dòng JSON trên terminal. Đặt `LOG_LEVEL=info` trong `.env` để ghi hoạt động HTTP, quản trị, đơn hàng, liên hệ, MongoDB và ERP. Các mức từ chi tiết đến ít nhất gồm `debug`, `info` (mặc định), `warn`, `error` và `silent` (tắt toàn bộ). Khởi động lại sau khi thay đổi. Mức `debug` ghi thêm các lần kiểm tra sức khỏe, tải tệp tĩnh và gọi API ERP thành công.
+
+Lấy `X-Request-ID` từ phần phản hồi trong tab Network của trình duyệt rồi tìm giá trị này trong trường `requestId`. Mã này theo cả tác vụ gửi ERP sau khi trả lời khách. Nhật ký ứng dụng bỏ qua nội dung biểu mẫu, thông tin đăng nhập, cookie, token, chuỗi truy vấn và nội dung phản hồi ERP.
+
 Dùng Node.js 24 và MongoDB. Nếu dùng bản ZIP, sao chép .env.example thành .env, đặt PORT, ADMIN_USERNAME và ADMIN_PASSWORD, sau đó chạy các lệnh dưới đây từ thư mục dự án. Với PORT=4317, mở http://127.0.0.1:4317/.
 
 ~~~sh

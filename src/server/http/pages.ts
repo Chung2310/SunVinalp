@@ -1,3 +1,4 @@
+import { ConfigError } from '../config/error'
 import type { ServerResponse } from 'node:http'
 import { readFileSync } from 'node:fs'
 import type { Product, Catalog } from '../../shared/models'
@@ -41,7 +42,7 @@ export function origin(raw: string) {
     u.search ||
     u.hash
   )
-    throw Error('SITE_URL phải là địa chỉ gốc của website')
+    throw new ConfigError('SITE_URL phải là địa chỉ gốc của website')
   return u.origin
 }
 export function urls(all: Product[]) {

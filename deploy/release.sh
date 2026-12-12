@@ -7,7 +7,7 @@ image=$2
 actor=$3
 [[ $stage == staging || $stage == production ]] || exit 1
 # Each release, including rollback, must use its own .env.
-unset PORT
+unset PORT SUNVINA_BIND
 root="/opt/sunvina/$stage"
 release=$PWD
 [[ $release == "$root/releases/"* && -s .env && -s docker-compose.yml ]]
@@ -26,6 +26,11 @@ compose() {
   docker compose --project-name "$COMPOSE_PROJECT_NAME" --env-file .env -f docker-compose.yml "$@"
 }
 export SUNVINA_IMAGE="$image"
+# Persist the binding in this release so manual restarts and rollbacks use the same port mapping.
+if [[ $stage == staging ]]; then
+  sed -i -E '/^[[:space:]]*(export[[:space:]]+)?SUNVINA_BIND[[:space:]]*=/d' .env
+  printf '\nSUNVINA_BIND=0.0.0.0\n' >> .env
+fi
 compose config --quiet
 compose pull sunvina
 # Validate production settings before replacing a healthy process.

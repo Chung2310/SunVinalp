@@ -1,8 +1,9 @@
+import { ConfigError } from '../config/error'
 import { mkdirSync } from 'node:fs'
 import { parsePort } from './port'
 function required(name: string) {
   const value = process.env[name]
-  if (!value?.trim()) throw Error('Thiếu ' + name + ' trong .env')
+  if (!value?.trim()) throw new ConfigError('Thiếu ' + name + ' trong .env')
   return value
 }
 export const env = {

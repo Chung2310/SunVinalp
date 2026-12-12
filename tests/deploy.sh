@@ -28,6 +28,7 @@ docker(){
  if [[ $1 == login ]]; then cat >/dev/null; return 0; fi
  if [[ "$*" == *' run '* ]]; then cat >/dev/null; return "$PREFLIGHT"; fi
  if [[ "$*" == *' up '* ]]; then
+   grep '^SUNVINA_BIND=' .env >> "$root/bind"
    echo "$SUNVINA_IMAGE" >> "$root/up"
    if [[ $FAIL_REF == all || $SUNVINA_IMAGE == "$FAIL_REF" ]]; then return 1; fi
  fi
@@ -42,14 +43,16 @@ deploy(){
  mkdir -p "$root/releases/$1"
  cd "$root/releases/$1"
  cp "$base/docker-compose.yml" .
- echo demo > .env
- bash "$root/script.sh" staging "$IMAGE_REF" demo </dev/null
+ echo SUNVINA_BIND=127.0.0.1 > .env
+ bash "$root/script.sh" "${2:-staging}" "$IMAGE_REF" demo </dev/null
 }
 deploy 1
+[[ $(cat "$root/bind") == SUNVINA_BIND=0.0.0.0 ]]
 before=$IMAGE_REF
 IMAGE_REF="ghcr.io/demo/sunvina@sha256:$(printf '2%.0s' {1..64})"
 FAIL_REF=$IMAGE_REF
 if deploy 2; then exit 1; fi
+[[ $(tail -1 "$root/bind") == SUNVINA_BIND=0.0.0.0 ]]
 [[ $(tail -1 "$root/up") == "$before" && $(wc -l < "$root/up") -eq 3 ]]
 FAIL_REF=none
 deploy 3
@@ -64,3 +67,7 @@ FAIL_REF=all
 if deploy 5; then exit 1; else status=$?; fi
 [[ $status == 2 && $(cat "$root/current") == "$root/releases/3" ]]
 echo 'Rollback failure returned a distinct error'
+FAIL_REF=none
+deploy 6 production
+[[ $(tail -1 "$root/bind") == SUNVINA_BIND=127.0.0.1 ]]
+echo 'Staging publishes IPv4 while production and rollback use their own configuration'

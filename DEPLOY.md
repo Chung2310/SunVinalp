@@ -40,6 +40,12 @@ Trên VPS, pipeline chỉ sử dụng docker-compose.yml. MongoDB phải kết n
 
 Đặt PORT riêng cho từng môi trường nếu dùng chung VPS, ví dụ 4317 cho production và 4318 cho staging. Reverse proxy HTTPS trên host chuyển tới 127.0.0.1:<PORT> và giữ nguyên Host gốc. Nếu proxy chạy trong cùng mạng Docker, dùng sunvina-production:<PORT> hoặc sunvina-staging:<PORT> theo cấu hình mỗi môi trường. Bảo vệ endpoint công khai bằng giới hạn tần suất tại proxy. Ứng dụng cũng giới hạn gửi biểu mẫu theo IP kết nối nên các lượt đi qua một proxy có thể dùng chung hạn mức.
 
+### Truy cập staging bằng IP
+
+Khi triển khai staging, CI đặt `SUNVINA_BIND=0.0.0.0` cho Docker Compose, kể cả khi `ENV_FILE` cũ đặt địa chỉ loopback. Với `PORT=3016`, mở `http://<IP-VPS>:3016/` từ máy khác. Kiểm tra bằng `docker port sunvina-staging` trên VPS và thử đường dẫn `/healthz` từ bên ngoài. Giới hạn kết nối TCP đến cổng này cho các IP cần thử nghiệm nếu có thể. Dùng HTTPS để đăng nhập quản trị.
+
+Production và máy phát triển mặc định dùng `127.0.0.1`. CI lưu địa chỉ mở cổng vào tệp `.env` riêng của mỗi bản staging trên VPS. Khi khôi phục phiên bản cũ, Docker dùng lại cấu hình của phiên bản đó.
+
 ## Secrets cần thiết
 
 Cấu hình tại GitHub Settings → Secrets and variables → Actions hoặc từng Environment tương ứng. Tránh dùng khóa SSH hay tài khoản quản trị chung cho hai môi trường.
@@ -69,6 +75,19 @@ curl -fsS http://127.0.0.1:4317/healthz
 ~~~
 
 Hai môi trường dùng volume sunvina-staging_app_data và sunvina-production_app_data riêng cho ảnh tải lên và khóa data/erp.key. Sao lưu volume cùng MongoDB. Nếu chuyển từ máy chủ chạy Node trực tiếp, chuyển dữ liệu trong data vào volume tương ứng, cấp quyền cho người dùng node trong image và kiểm tra ảnh trước khi chuyển lưu lượng. Tệp cấu hình và dữ liệu local không tự động được sao chép lên VPS.
+
+## Tra cứu nhật ký
+
+Docker Compose thu cả stdout và stderr, tự xoay vòng tối đa 3 tệp, mỗi tệp 10 MB cho mỗi container. Nhật ký cũ có thể mất khi thay container. Đặt `LOG_LEVEL` trong `.env` trên máy chủ và tạo lại container để áp dụng. Không cần thêm GitHub Secret.
+
+Theo dõi trực tiếp hoặc tìm đơn SV123 trên VPS bằng các lệnh sau.
+
+```sh
+docker compose logs --tail 100 -f sunvina
+docker compose logs --no-log-prefix --since 24h sunvina 2>&1 | grep -E '"recordId":123[,}]'
+```
+
+Sự kiện `record.created` xác nhận MongoDB đã lưu yêu cầu. Xem `erp.sync_finished` để biết kết quả. Trạng thái `sent` nghĩa là ERP xác nhận thành công, `pending` nghĩa là thiếu cấu hình hoặc chưa có xác nhận thành công, còn `failed` cho biết có ngoại lệ. Nếu gặp `erp.sync_storage_failed`, kiểm tra MongoDB và đối chiếu mã SV trên ERP trước khi gửi lại để tránh trùng. Trường `trigger` phân biệt lần gửi ban đầu (`auto`) và lần gửi thủ công (`admin`).
 
 ## Lỗi cổng và triển khai
 

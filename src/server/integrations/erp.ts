@@ -1,3 +1,4 @@
+import { ConfigError } from '../config/error'
 export interface SessionDoc {
   _id: string
   payload: string
@@ -25,6 +26,7 @@ type ERPConfig = Record<string, string | undefined>
 import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { log, reason } from '../logger'
 
 function localKey(dir: string) {
   const file = join(dir, 'erp.key')
@@ -34,7 +36,7 @@ function localKey(dir: string) {
     if ((e as NodeJS.ErrnoException).code !== 'EEXIST') throw e
   }
   const key = readFileSync(file)
-  if (key.length !== 32) throw Error('Khóa ERP không hợp lệ.')
+  if (key.length !== 32) throw new ConfigError('Khóa ERP không hợp lệ.')
   return key
 }
 function nearExpiry(token?: string | null) {
@@ -54,7 +56,10 @@ export function createERP(collection: Storage, dir: string, config: ERPConfig = 
   const { ERP_URL, ERP_EMAIL, ERP_PASSWORD } = config
   if (!ERP_URL || !ERP_EMAIL || !ERP_PASSWORD) {
     return {
-      send: async () => false,
+      send: async () => {
+        log('warn', 'erp.unconfigured')
+        return false
+      },
       check: async () => ({
         ok: false,
         message: 'Thiếu ERP_URL, ERP_EMAIL hoặc ERP_PASSWORD trong .env.',
@@ -66,7 +71,7 @@ export function createERP(collection: Storage, dir: string, config: ERPConfig = 
     base.protocol !== 'https:' &&
     !(base.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(base.hostname))
   )
-    throw Error('ERP_URL cần dùng HTTPS.')
+    throw new ConfigError('ERP_URL cần dùng HTTPS.')
   const key = localKey(dir)
   const context = Buffer.from(JSON.stringify([base.origin, ERP_EMAIL, ERP_PASSWORD]))
   const filter = { _id: 'igen' }
@@ -83,6 +88,7 @@ export function createERP(collection: Storage, dir: string, config: ERPConfig = 
       decipher.setAuthTag(Buffer.from(doc.tag, 'base64'))
       return JSON.parse(decipher.update(doc.payload, 'base64', 'utf8') + decipher.final('utf8'))
     } catch {
+      log('warn', 'erp.session_unreadable')
       return {}
     }
   }
@@ -104,17 +110,37 @@ export function createERP(collection: Storage, dir: string, config: ERPConfig = 
     current = tokens
     return tokens
   }
-  function request(path: string, body: unknown, access?: string) {
-    return fetch(new URL('/api/v1/' + path, base), {
-      method: body ? 'POST' : 'GET',
-      redirect: 'error',
-      signal: AbortSignal.timeout(9000),
-      headers: {
-        'Content-Type': 'application/json',
-        ...(access ? { Authorization: 'Bearer ' + access } : {}),
-      },
-      body: body ? JSON.stringify(body) : undefined,
-    })
+  async function request(
+    path: 'auth/login' | 'auth/me' | 'auth/refresh-token' | 'omni-inbox/leads',
+    body: unknown,
+    access?: string,
+  ) {
+    const start = performance.now()
+    try {
+      const response = await fetch(new URL('/api/v1/' + path, base), {
+        method: body ? 'POST' : 'GET',
+        redirect: 'error',
+        signal: AbortSignal.timeout(9000),
+        headers: {
+          'Content-Type': 'application/json',
+          ...(access ? { Authorization: 'Bearer ' + access } : {}),
+        },
+        body: body ? JSON.stringify(body) : undefined,
+      })
+      log(response.ok ? 'debug' : response.status >= 500 ? 'error' : 'warn', 'erp.http', {
+        operation: path,
+        status: response.status,
+        durationMs: Math.round(performance.now() - start),
+      })
+      return response
+    } catch (error) {
+      log('error', 'erp.http_failed', {
+        operation: path,
+        reason: reason(error),
+        durationMs: Math.round(performance.now() - start),
+      })
+      throw error
+    }
   }
   async function renew() {
     if (Date.now() < retryAt) throw Error('AUTH_WAIT')
@@ -187,6 +213,7 @@ export function createERP(collection: Storage, dir: string, config: ERPConfig = 
         await run()
         return { ok: true, message: 'Đã xác thực tài khoản ERP.' }
       } catch (e) {
+        log('warn', 'erp.check_failed', { reason: reason(e) })
         return {
           ok: false,
           message:

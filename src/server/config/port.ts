@@ -1,7 +1,8 @@
+import { ConfigError } from '../config/error'
 export function parsePort(value?: string) {
-  if (!value?.trim()) throw Error('Thiếu PORT trong .env')
+  if (!value?.trim()) throw new ConfigError('Thiếu PORT trong .env')
   if (!/^[1-9][0-9]{0,4}$/.test(value) || Number(value) > 65535) {
-    throw Error('PORT phải là số thập phân từ 1 đến 65535, không có số 0 ở đầu')
+    throw new ConfigError('PORT phải là số thập phân từ 1 đến 65535, không có số 0 ở đầu')
   }
   return Number(value)
 }

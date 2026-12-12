@@ -1,4 +1,5 @@
 import { adminJWT } from './jwt'
+import { log } from '../logger'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { env } from '../config/env'
 import { requests } from '../db/mongo'
@@ -50,9 +51,13 @@ export async function admin(req: IncomingMessage, res: ServerResponse, path: str
       a = { count: 0, until: Date.now() + 600000 }
       attempts.set(ip, a)
     }
-    if (a.count >= 8) return error('Thử lại sau 10 phút.', 429)
+    if (a.count >= 8) {
+      log('warn', 'admin.login_limited')
+      return error('Thử lại sau 10 phút.', 429)
+    }
     if (!verify(d.password) || d.username !== env.username) {
       a.count++
+      log('warn', 'admin.login_failed')
       return error('Sai tài khoản hoặc mật khẩu.', 401)
     }
     attempts.delete(ip)
@@ -60,21 +65,32 @@ export async function admin(req: IncomingMessage, res: ServerResponse, path: str
     const id = random()
     sessions.set(id, Date.now() + 28800000)
     cookie(await jwt.issue(id))
+    log('info', 'admin.login')
     return end(200)
   }
-  if (path === '/api/admin/erp-check') return end(200, await check())
+  if (path === '/api/admin/erp-check') {
+    const result = await check()
+    log(result.ok ? 'info' : 'warn', 'admin.erp_check', { state: result.ok ? 'ok' : 'failed' })
+    return end(200, result)
+  }
   if (path === '/api/admin/logout') {
     sessions.delete(sid)
     cookie('')
+    log('info', 'admin.logout')
     return end(200)
   }
   if (path === '/api/admin/product') {
     const p = await product(d)
+    if (p)
+      log('info', d.id == null ? 'product.created' : 'product.updated', {
+        productId: p.id,
+        active: p.active,
+      })
     return p ? end(200, p) : error('Kiểm tra mã trùng, tên, giá và ảnh sản phẩm.')
   }
   if (typeof d.id !== 'number' || !Number.isInteger(d.id)) return error('Mã không hợp lệ.')
   if (path === '/api/admin/sync')
-    return (await sync(d.id))
+    return (await sync(d.id, 'admin'))
       ? end(200)
       : error('Chưa gửi được. Kiểm tra cấu hình và dữ liệu trên ERP trước khi thử lại.', 409)
   if (path === '/api/admin/request') {
@@ -94,6 +110,7 @@ export async function admin(req: IncomingMessage, res: ServerResponse, path: str
       { _id: d.id },
       { $set: { status: d.status, note: d.note, amount: d.amount, paid: d.paid } },
     )
+    log('info', 'record.updated', { recordId: d.id, kind: r.kind, state: d.status, paid: d.paid })
     return end(200)
   }
   return end(404)

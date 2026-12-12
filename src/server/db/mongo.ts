@@ -1,6 +1,7 @@
 import { MongoClient, type MongoClientOptions } from 'mongodb'
 import type { Product, CustomerRequest } from '../../shared/models'
 import { env } from '../config/env'
+import { log, reason } from '../logger'
 import seed from './products.json'
 const options: MongoClientOptions = { serverSelectionTimeoutMS: 6000 }
 if (env.user) {
@@ -8,7 +9,12 @@ if (env.user) {
   options.authSource = env.authSource
 }
 export const client = new MongoClient(env.uri, options)
+client.on('close', () => log('info', 'mongo.closed'))
+client.on('serverHeartbeatFailed', ({ failure }) =>
+  log('warn', 'mongo.heartbeat_failed', { reason: reason(failure) }),
+)
 await client.connect()
+log('info', 'mongo.connected')
 export const db = client.db()
 export const catalog = db.collection<Product & { _id: number }>('products')
 export const requests = db.collection<CustomerRequest<Date> & { _id: number }>('requests')

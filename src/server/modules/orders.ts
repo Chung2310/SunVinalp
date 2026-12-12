@@ -1,6 +1,7 @@
 import { requests, nextId } from '../db/mongo'
 import type { Lead, Line } from '../../shared/models'
 import { send } from '../integrations/client'
+import { log, reason, withRecord } from '../logger'
 export const orderStates = ['Mới', 'Đã xác nhận', 'Đang giao', 'Hoàn tất', 'Đã hủy']
 export const contactStates = ['Mới', 'Đang xử lý', 'Hoàn tất', 'Đã hủy']
 export const states = (kind: string) => (kind === 'order' ? orderStates : contactStates)
@@ -21,21 +22,38 @@ export async function receive(record: Lead, lines: Line[]) {
     amount,
     paid: false,
   })
+  log('info', 'record.created', { recordId: id, kind })
   return id
 }
-export async function sync(id: number) {
+export function sync(id: number, trigger: 'admin' | 'auto') {
+  return withRecord(id, trigger, async () => {
+    log('info', 'erp.sync_started')
+    try {
+      return await syncRecord(id)
+    } catch (error) {
+      log('error', 'erp.sync_storage_failed', { reason: reason(error) })
+      if (trigger === 'auto') return false
+      throw error
+    }
+  })
+}
+async function syncRecord(id: number) {
   const row = await requests.findOneAndUpdate(
     { _id: id, sync: { $in: ['pending', 'failed'] } },
     { $set: { sync: 'sending' } },
   )
-  if (!row) return false
+  if (!row) {
+    log('warn', 'erp.sync_skipped')
+    return false
+  }
   let state: 'failed' | 'pending' | 'sent' = 'failed'
   try {
     row.record.lastInteraction += ' #SV' + id
     state = (await send(row.record)) ? 'sent' : 'pending'
-  } catch {
-  } finally {
-    await requests.updateOne({ _id: id }, { $set: { sync: state } })
+  } catch (error) {
+    log('error', 'erp.send_failed', { reason: reason(error) })
   }
+  await requests.updateOne({ _id: id }, { $set: { sync: state } })
+  log(state === 'sent' ? 'info' : state === 'pending' ? 'warn' : 'error', 'erp.sync_finished', { state })
   return state === 'sent'
 }
