@@ -94,14 +94,14 @@ function contents(full: boolean) {
     <a class="back-shop" href="/san-pham">← Tiếp tục mua sắm</a></section>
     <div class="basket-summary"><h2>Tóm tắt đơn hàng</h2>${summary}
     <p>Sun Vina sẽ liên hệ để xác nhận giá và phí giao hàng.</p>
-    <a class="cta" href="/lien-he">Tiến hành đặt hàng <i data-lucide="arrow-right"></i></a></div></div>`
+    <a class="cta" href="/dat-hang">Tiến hành đặt hàng <i data-lucide="arrow-right"></i></a></div></div>`
 }
 function preview() {
   return (
     '<h3>Giỏ hàng</h3>' +
     contents(false) +
     (Object.keys(bag).length
-      ? '<div class="actions"><a href="/gio-hang">Xem giỏ hàng</a><a class="cta" href="/lien-he">Đặt hàng</a></div>'
+      ? '<div class="actions"><a href="/gio-hang">Xem giỏ hàng</a><a class="cta" href="/dat-hang">Đặt hàng</a></div>'
       : '')
   )
 }

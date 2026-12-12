@@ -169,7 +169,8 @@ export function page(
   const story = posts.find((p) => p.path === path)
   if (url.pathname !== path && urls(all, posts).includes(path)) return redirect(path + url.search)
   const canonical = site + path
-  let html = path === '/lien-he' ? contact : template
+  const checkout = path === '/dat-hang'
+  let html = path === '/lien-he' || checkout ? contact : template
   let title = 'Sun Vina | Sản phẩm chăm sóc gia đình Tery'
   let description =
     'Khám phá nước giặt, nước xả vải, nước rửa chén và nước lau sàn Tery tại Sun Vina. Tư vấn mua lẻ và hợp tác đại lý tại Bắc Ninh.'
@@ -274,14 +275,41 @@ export function page(
     title = 'Giỏ hàng | Sun Vina'
     description = 'Xem sản phẩm đã chọn và gửi đơn hàng cho Sun Vina.'
     main = `<section class="wrap basket-page">${crumbs([['Giỏ hàng', path]])}<h1>Giỏ hàng</h1><div id="basket"><noscript>Vui lòng bật JavaScript để xem giỏ hàng.</noscript></div></section>`
-  } else if (path === '/lien-he') {
-    html = html.replace('<!--job-options-->', () =>
-      jobs.map((j) => `<option value="${j.id}">${esc(j.title)} · ${esc(j.location)}</option>`).join(''),
-    )
-    title = 'Liên hệ Sun Vina | Tư vấn sản phẩm và hợp tác đại lý'
-    description =
-      'Gọi 0913 534 931 hoặc gửi yêu cầu tư vấn sản phẩm Tery, đặt hàng và nhận báo giá đại lý từ Sun Vina tại Bắc Ninh.'
-    schema.push({ '@type': 'ContactPage', name: title, url: canonical })
+  } else if (checkout || path === '/lien-he') {
+    const applying = !checkout && params.get('type') === 'jobs'
+    const heading = checkout ? 'Đặt hàng' : applying ? 'Ứng tuyển tại Sun Vina' : 'Liên hệ tư vấn'
+    title =
+      checkout || applying
+        ? heading + ' | Sun Vina'
+        : 'Liên hệ Sun Vina | Tư vấn sản phẩm và hợp tác đại lý'
+    description = checkout
+      ? 'Kiểm tra sản phẩm và điền thông tin nhận hàng để Sun Vina xác nhận đơn.'
+      : applying
+        ? 'Chọn vị trí và giới thiệu ngắn gọn về kinh nghiệm của bạn trong phần lời nhắn.'
+        : 'Gọi 0913 534 931 hoặc gửi yêu cầu tư vấn sản phẩm Tery, đặt hàng và nhận báo giá đại lý từ Sun Vina tại Bắc Ninh.'
+    const fields = checkout
+      ? '<input type="hidden" name="topic" value="Đặt hàng">'
+      : applying
+        ? `<input type="hidden" name="topic" value="Ứng tuyển"><label id="position">Vị trí ứng tuyển<select name="jobId"><option value="">Ứng tuyển tự do</option>${jobs.map((j) => `<option value="${j.id}">${esc(j.title)} · ${esc(j.location)}</option>`).join('')}</select></label>`
+        : '<label>Nhu cầu<select name="topic"><option>Tư vấn sản phẩm</option><option>Đặt hàng</option><option>Hợp tác đại lý</option><option>Quà tặng</option><option>Đánh giá sản phẩm</option><option>Hỗ trợ khác</option></select></label>'
+    html = html
+      .replace('<!--form-intro-->', `<h1>${heading}</h1><p>${description}</p>`)
+      .replace(
+        '<!--product-link-->',
+        applying ? '' : '<p><a href="/san-pham">Chọn thêm sản phẩm →</a></p>',
+      )
+      .replace('{{deliveryState}}', checkout ? '' : 'hidden')
+      .replace('{{submitLabel}}', checkout ? 'Gửi đơn hàng' : applying ? 'Gửi ứng tuyển' : 'Gửi yêu cầu')
+      .replace(
+        '{{messageHint}}',
+        checkout
+          ? 'Ghi chú giao hàng (nếu có)'
+          : applying
+            ? 'Giới thiệu kinh nghiệm của bạn'
+            : 'Sản phẩm, khu vực giao hàng hoặc câu hỏi của bạn',
+      )
+      .replace('<!--topic-fields-->', () => fields)
+    if (!checkout) schema.push({ '@type': 'ContactPage', name: title, url: canonical })
   } else if ((path === '/' && !invalid) || group >= 0) {
     const home = path === '/'
     const list = all
@@ -373,7 +401,8 @@ export function page(
       '<section class="wrap block listing"><h1>Không tìm thấy trang</h1><a href="/san-pham" class="cta">Xem sản phẩm</a></section>'
   }
   if (main) html = html.replace(/<main[^>]*>[^]*?<\/main>/, () => '<main>' + main + '</main>')
-  const noindex = status !== 200 || path === '/gio-hang' || params.has('q') || params.has('review')
+  const noindex =
+    status !== 200 || checkout || path === '/gio-hang' || params.has('q') || params.has('review')
   if (noindex) res.setHeader('X-Robots-Tag', 'noindex, follow')
   const meta = `<title>${esc(title)}</title>
  <meta name="description" content="${esc(description)}">

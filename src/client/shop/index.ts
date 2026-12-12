@@ -25,7 +25,7 @@ function productPage(i: number) {
       const q = $('#qty')
       if (!q.value || !q.reportValidity()) return
       change(i, +q.value)
-      if (id === 'buy') location.href = '/lien-he'
+      if (id === 'buy') location.href = '/dat-hang'
       else cart()
     }
 }
@@ -54,12 +54,10 @@ function landing() {
 if (home) landing()
 const detail = document.querySelector<HTMLElement>('[data-zoom]')
 if (detail?.dataset.zoom) productPage(Number(detail.dataset.zoom))
-if ($('#lead')) {
+if ($('#lead select[name=topic]')) {
   const form = $('#lead'),
     type = params.get('type')
-  if (type === 'gift' || type === 'jobs')
-    form.querySelector<HTMLSelectElement>('[name=topic]')!.value =
-      type === 'gift' ? 'Quà tặng' : 'Ứng tuyển'
+  if (type === 'gift') form.querySelector<HTMLSelectElement>('[name=topic]')!.value = 'Quà tặng'
   if (params.has('review')) {
     form.querySelector<HTMLSelectElement>('[name=topic]')!.value = 'Đánh giá sản phẩm'
     const item = products[Number(params.get('item') ?? -1)]
@@ -80,9 +78,8 @@ if ($('#lead')) {
     $('.contact h1+p').textContent =
       'Sun Vina tiếp nhận đánh giá để cải thiện sản phẩm. Thông tin của bạn sẽ được gửi riêng cho bộ phận chăm sóc khách hàng.'
   }
+  form.querySelector<HTMLSelectElement>('[name=topic]')!.dispatchEvent(new Event('change'))
 }
-if ($('#lead'))
-  $('#lead').querySelector<HTMLSelectElement>('[name=topic]')!.dispatchEvent(new Event('change'))
 $('#top').onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' })
 document
   .querySelectorAll<HTMLButtonElement>('.submenu>button')

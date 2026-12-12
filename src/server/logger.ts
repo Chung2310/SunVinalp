@@ -126,6 +126,7 @@ function routeName(path: string) {
       '/api/contact',
       '/admin',
       '/lien-he',
+      '/dat-hang',
       '/tin-tuc',
       '/robots.txt',
       '/sitemap.xml',

@@ -3,32 +3,23 @@ import { bag, clearCart } from './cart'
 
 if ($('#lead')) {
   const form = $('#lead')
-  const topic = form.querySelector<HTMLSelectElement>('[name=topic]')!
-  const position = form.querySelector<HTMLSelectElement>('[name=jobId]')!
+  const topic = form.querySelector<HTMLSelectElement | HTMLInputElement>('[name=topic]')!
+  const position = form.querySelector<HTMLSelectElement>('[name=jobId]')
   const jobId = new URLSearchParams(location.search).get('job')
-  if (jobId) {
+  if (position && jobId) {
     position.value = jobId
     if (!position.value) {
       position.add(new Option('Vị trí đã đóng. Chọn vị trí khác', '', true, true), 0)
       position.options[0].disabled = true
+      position.setCustomValidity('Vui lòng chọn vị trí khác.')
+      position.onchange = () => position.setCustomValidity('')
     }
   }
-  if (Object.keys(bag).length) topic.value = 'Đặt hàng'
-  if (location.search === '?dealer=1') topic.value = 'Hợp tác đại lý'
+  if (topic instanceof HTMLSelectElement && location.search === '?dealer=1')
+    topic.value = 'Hợp tác đại lý'
   function topicChanged() {
     const order = topic.value === 'Đặt hàng'
     const applying = topic.value === 'Ứng tuyển'
-    $('#position').hidden = position.disabled = !applying
-    if (applying && position.selectedIndex === 0 && position.options[0].disabled)
-      position.setCustomValidity('Vui lòng chọn vị trí khác.')
-    else position.setCustomValidity('')
-    position.onchange = () => position.setCustomValidity('')
-    if (!location.search.includes('review=')) {
-      $('.contact h1').textContent = applying ? 'Ứng tuyển tại Sun Vina' : 'Liên hệ tư vấn'
-      $('.contact h1+p').textContent = applying
-        ? 'Chọn vị trí và giới thiệu ngắn gọn về kinh nghiệm của bạn trong phần lời nhắn.'
-        : 'Để lại thông tin để Sun Vina gọi lại tư vấn sản phẩm, báo giá hoặc trao đổi về hợp tác đại lý.'
-    }
     $('#delivery').hidden = !order
     $('#lead button').textContent = order ? 'Gửi đơn hàng' : applying ? 'Gửi ứng tuyển' : 'Gửi yêu cầu'
     $('#selection').hidden = !['Đặt hàng', 'Tư vấn sản phẩm'].includes(topic.value)
