@@ -53,6 +53,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Remember the VPS public host key for this branch
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/sunvina_known_hosts
+          key: sunvina-host-v1-${{ github.ref_name }}
       - name: Deploy tested image by digest
         env:
           DEPLOY_ENV: ${{ github.ref_name == 'production' && 'production' || 'staging' }}
@@ -62,6 +67,5 @@ jobs:
           SSH_USER: ${{ secrets[github.ref_name == 'production' && 'SSH_USER_PROD' || 'SSH_USER'] }}
           SSH_PORT: ${{ secrets[github.ref_name == 'production' && 'SSH_PORT_PROD' || 'SSH_PORT'] }}
           SSH_KEY: ${{ secrets[github.ref_name == 'production' && 'SSH_KEY_PROD' || 'SSH_KEY'] }}
-          SSH_KNOWN_HOSTS: ${{ secrets[github.ref_name == 'production' && 'SSH_KNOWN_HOSTS_PROD' || 'SSH_KNOWN_HOSTS'] }}
           ENV_FILE_CONTENT: ${{ secrets[github.ref_name == 'production' && 'ENV_FILE_PROD' || 'ENV_FILE'] }}
         run: bash deploy/upload.sh

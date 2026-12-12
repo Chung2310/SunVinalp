@@ -50,10 +50,9 @@ Cấu hình tại GitHub Settings → Secrets and variables → Actions hoặc t
 | SSH_USER | SSH_USER_PROD | Tài khoản SSH |
 | SSH_PORT | SSH_PORT_PROD | Cổng SSH, mặc định 22 |
 | SSH_KEY | SSH_KEY_PROD | Khóa riêng dùng cho triển khai không tương tác |
-| SSH_KNOWN_HOSTS | SSH_KNOWN_HOSTS_PROD | Dòng known_hosts đã xác minh của VPS. Cổng khác 22 dùng [host]:port |
 | ENV_FILE | ENV_FILE_PROD | Nội dung đầy đủ theo .env.deploy.example |
 
-GITHUB_TOKEN do GitHub cấp. Không cần tạo token GHCR riêng. File known_hosts phải khớp với host và cổng SSH. Xác minh khóa máy chủ qua kênh tin cậy trước khi đưa vào Secrets.
+GITHUB_TOKEN do GitHub cấp. Không cần tạo token GHCR riêng. Khi chưa có cache, SSH tin khóa máy chủ nhận được ở lần kết nối đầu tiên. GitHub Actions lưu khóa công khai theo nhánh sau khi triển khai thành công. Khi còn cache, SSH từ chối khóa khác. Nếu đổi VPS hoặc xoay khóa, xác minh khóa mới rồi xóa cache sunvina-host-v1-<nhánh> trong Actions → Caches. Nếu cache hết hạn, lần kết nối kế tiếp sẽ tin khóa đầu tiên trở lại.
 
 Trong ENV_FILE và ENV_FILE_PROD, điền PORT, SITE_URL, ADMIN_USERNAME, ADMIN_PASSWORD, JWT_SECRET và MONGODB_URI. Khai báo thông tin xác thực MongoDB khi cần. Đặt COOKIE_SECURE=true cho HTTPS. Dùng dấu nháy đơn trong tệp Compose nếu giá trị chứa ký tự $ hoặc #. Có thể để trống các biến ERP khi chưa tích hợp. Không dùng tài khoản ERP production ở staging.
 

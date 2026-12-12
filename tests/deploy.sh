@@ -4,11 +4,21 @@ base=$(pwd)
 root=$(mktemp -d "$base/release-XXXXXX")
 export root
 trap 'cd "$base" && rm -rf -- "$root"' EXIT
-export GHCR_TOKEN=test SSH_HOST=host SSH_USER=test SSH_KNOWN_HOSTS=known SSH_KEY=key ENV_FILE_CONTENT=dummy GITHUB_RUN_ID=41 GITHUB_RUN_ATTEMPT=1 DEPLOY_ENV=staging GITHUB_ACTOR=chung2310
+export GHCR_TOKEN=test SSH_HOST=host SSH_USER=test RUNNER_TEMP="$root" SSH_PORT=22 SSH_KEY=key ENV_FILE_CONTENT=dummy GITHUB_RUN_ID=41 GITHUB_RUN_ATTEMPT=1 DEPLOY_ENV=staging GITHUB_ACTOR=chung2310
 IMAGE_REF="ghcr.io/demo/sunvina@sha256:$(printf '1%.0s' {1..64})"
 export IMAGE_REF
-ssh() { cat >/dev/null; }
+ssh() {
+  [[ "$*" == *"UserKnownHostsFile=$RUNNER_TEMP/sunvina_known_hosts"* ]] || return 1
+  if [[ -s $RUNNER_TEMP/sunvina_known_hosts ]]; then
+    [[ "$*" == *StrictHostKeyChecking=yes* ]] || return 1
+  else
+    [[ "$*" == *StrictHostKeyChecking=accept-new* ]] || return 1
+    echo public-host-key > "$RUNNER_TEMP/sunvina_known_hosts"
+  fi
+  cat >/dev/null
+}
 export -f ssh
+bash deploy/upload.sh
 bash deploy/upload.sh
 echo 'Upload simulation passed'
 sed "s|^root=.*|root='$root'|" deploy/release.sh > "$root/script.sh"
