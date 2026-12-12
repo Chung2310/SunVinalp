@@ -184,12 +184,20 @@ nav svg {
   overflow: hidden;
 }
 #photo {
+  overflow: hidden;
   position: absolute;
   inset: 0 0 0 auto;
   width: 55%;
   z-index: -1;
   background-size: 100% auto;
   mask-image: linear-gradient(90deg, transparent, black 20%);
+}
+.banner-track,
+.banner-track > div {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  background-size: inherit;
 }
 .hero:before {
   content: '';
@@ -277,6 +285,7 @@ aside a,
   position: absolute;
   bottom: 4%;
   display: flex;
+  align-items: center;
   gap: 8px;
   left: 50%;
   transform: translateX(-50%);
@@ -291,6 +300,19 @@ aside a,
 #dots .active {
   background: var(--green);
   width: 29px;
+}
+#dots .rotation {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: var(--green);
+  display: grid;
+  place-items: center;
+}
+#dots .rotation svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
 }
 .service,
 .reasons,

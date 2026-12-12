@@ -81,32 +81,83 @@ if (home) {
     ],
   ]
   let current = 0
+  const photo = $('#photo')
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+  const pictures = slides.map(([id]) => {
+    const image = new Image()
+    image.src = '/assets/b' + id + '.webp'
+    return image
+  })
+  function slidePhoto(next: number, direction: number) {
+    const picture = (index: number) => 'url("' + pictures[index].src + '")'
+    const position = (index: number) => 'center ' + slides[index][5] + '%'
+    photo.replaceChildren()
+    if (current !== next && !reducedMotion.matches) {
+      const track = document.createElement('div')
+      track.className = 'banner-track'
+      for (const index of [current, next]) {
+        const panel = document.createElement('div')
+        panel.style.backgroundImage = picture(index)
+        panel.style.backgroundPosition = position(index)
+        panel.style.left = index === current ? '0' : direction * 100 + '%'
+        track.append(panel)
+      }
+      photo.append(track)
+      const motion = { duration: 620, easing: 'cubic-bezier(.22,.68,.24,1)' }
+      track.animate(
+        [{ transform: 'translateX(0)' }, { transform: 'translateX(' + -direction * 100 + '%)' }],
+        motion,
+      ).onfinish = () => track.remove()
+      $('.copy').animate(
+        [
+          { transform: 'translateX(' + direction * 32 + 'px)', opacity: 0 },
+          { transform: 'translateX(0)', opacity: 1 },
+        ],
+        motion,
+      )
+    }
+    photo.style.backgroundImage = picture(next)
+    photo.style.backgroundPosition = position(next)
+  }
+  let timer: number | undefined
+  let paused = false
+  const dots = $('#dots')
+  dots.innerHTML =
+    slides.map((_, i) => `<button data-n="${i}" aria-label="Banner ${i + 1}"></button>`).join('') +
+    '<button class="rotation" aria-label="Tạm dừng chuyển banner"><i data-lucide="pause"></i></button>'
+  const rotation = dots.querySelector<HTMLButtonElement>('.rotation')!
+  function schedule() {
+    window.clearTimeout(timer)
+    if (!document.hidden && !paused) timer = window.setTimeout(() => show(current + 1), 5000)
+  }
   function show(n: number) {
-    current = (n + slides.length) % slides.length
-    const [id, g, title, line, desc, y] = slides[current]
-    $('#photo').style.backgroundImage = 'url(assets/b' + id + '.webp)'
-    $('#photo').style.backgroundPosition = 'center ' + y + '%'
+    const next = (n + slides.length) % slides.length
+    slidePhoto(next, n < current ? -1 : 1)
+    current = next
+    const [, g, title, line, desc] = slides[current]
     $('h1').innerHTML = title + '<span>' + line + '</span>'
     $('.copy p').textContent = desc
     $('#discover').onclick = () => (location.href = groupPaths[g])
-    $('#dots').innerHTML = slides
-      .map(
-        (_, i) =>
-          `<button class="${i === current ? 'active' : ''}" data-n="${i}" aria-label="Banner ${i + 1}"></button>`,
-      )
-      .join('')
+    dots.querySelectorAll('button[data-n]').forEach((button, i) => {
+      button.classList.toggle('active', i === current)
+      button.setAttribute('aria-current', String(i === current))
+    })
+    schedule()
   }
-  $('#dots').onclick = (e) => {
+  rotation.onclick = () => {
+    paused = !paused
+    rotation.setAttribute('aria-label', paused ? 'Tiếp tục chuyển banner' : 'Tạm dừng chuyển banner')
+    rotation.innerHTML = paused ? '<i data-lucide="play"></i>' : '<i data-lucide="pause"></i>'
+    icons()
+    schedule()
+  }
+  dots.onclick = (e) => {
     if (e.target instanceof HTMLElement && e.target.dataset.n) show(+e.target.dataset.n)
   }
   $('.prev').onclick = () => show(current - 1)
   $('.next').onclick = () => show(current + 1)
+  document.addEventListener('visibilitychange', schedule)
   show(0)
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
-    setInterval(() => {
-      if ($('.hero') && !document.hidden && !dialog.open && !$('.hero').matches(':hover,:focus-within'))
-        show(current + 1)
-    }, 7500)
   for (const [target, pages] of [
     ['#manual', [22, 23, 24, 25, 26, 27, 28, 29, 30, 31]],
     ['#gallery', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 16, 17, 18, 19, 20, 21]],

@@ -53,6 +53,6 @@ if (home) {
         sessionStorage.sunConsult = '1'
         openConsultation()
       }
-    }, 9000)
+    }, 20000)
   }
 }
