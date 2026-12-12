@@ -1,0 +1,62 @@
+import { serve } from './http/static'
+import http from 'node:http'
+
+import { admin } from './modules/admin'
+import { storefront } from './modules/products'
+import { lead } from './modules/lead'
+import { receive, sync } from './modules/orders'
+import { json, parse } from './http/body'
+import { env } from './config/env'
+import { listenError } from './config/port'
+import { client } from './db/mongo'
+const { port: PORT, host: HOST } = env
+const counts = new Map<string, number>()
+setInterval(() => counts.clear(), 60000).unref()
+const server = http
+  .createServer(async (req, res) => {
+    try {
+      const path = req.url!.split('?')[0]
+      res.setHeader('X-Content-Type-Options', 'nosniff')
+      res.setHeader('X-Frame-Options', 'DENY')
+      if (path === '/healthz' && (req.method === 'GET' || req.method === 'HEAD')) {
+        try {
+          await client.db().command({ ping: 1 }, { timeoutMS: 3000 })
+          return json(res, 200, { status: 'ok' })
+        } catch {
+          return json(res, 503, { status: 'unavailable' })
+        }
+      }
+      if (path.startsWith('/api/admin/')) return await admin(req, res, path)
+      if (path === '/api/contact' && req.method === 'POST') {
+        const ip = req.socket.remoteAddress ?? ''
+        counts.set(ip, (counts.get(ip) || 0) + 1)
+        if (counts.get(ip)! > 20) return json(res, 429, { received: false })
+        let result
+        let body
+        try {
+          body = await parse(req)
+        } catch {
+          return json(res, 400, { received: false })
+        }
+        result = lead(body, await storefront())
+        if (!result) return json(res, 400, { received: false })
+        const id = await receive(result.record, result.lines)
+        void sync(id).catch(() => console.error('ERP sync failed', id))
+        return json(res, 201, { received: true, id })
+      }
+      if (!['GET', 'HEAD'].includes(req.method || '')) return json(res, 404, {})
+      return await serve(req.url!, res)
+    } catch (e) {
+      if (!res.headersSent)
+        json(res, (e as NodeJS.ErrnoException).code === 'ENOENT' ? 404 : 500, { received: false })
+    }
+  })
+  .on('error', (error: NodeJS.ErrnoException) => {
+    console.error(listenError(error.code, HOST, PORT))
+    process.exitCode = 1
+    void client.close()
+  })
+  .listen(PORT, HOST, () => console.log('Sun Vina http://' + HOST + ':' + PORT))
+
+for (const signal of ['SIGINT', 'SIGTERM'])
+  process.once(signal, () => server.close(() => void client.close()))

@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+# Runs on the VPS inside /opt/sunvina/<environment>/releases/<run>-<attempt>.
+set -euo pipefail
+umask 077
+stage=$1
+image=$2
+actor=$3
+[[ $stage == staging || $stage == production ]] || exit 1
+# Each release, including rollback, must use its own .env.
+unset PORT
+root="/opt/sunvina/$stage"
+release=$PWD
+[[ $release == "$root/releases/"* && -s .env && -s docker-compose.yml ]]
+[[ $image =~ ^ghcr.io/[a-z0-9._/-]+@sha256:[a-f0-9]{64}$ ]]
+export CONTAINER_NAME="sunvina-$stage"
+export COMPOSE_PROJECT_NAME="$CONTAINER_NAME"
+exec 9>"$root/.deploy.lock"
+flock -w 60 9
+chmod 600 .env
+printf '%s\n' "$image" > image.ref
+docker_config=$(mktemp -d)
+export DOCKER_CONFIG="$docker_config"
+trap 'rm -f "$docker_config/config.json"; rmdir "$docker_config" 2>/dev/null || true' EXIT
+docker login ghcr.io -u "$actor" --password-stdin
+compose() {
+  docker compose --project-name "$COMPOSE_PROJECT_NAME" --env-file .env -f docker-compose.yml "$@"
+}
+export SUNVINA_IMAGE="$image"
+compose config --quiet
+compose pull sunvina
+# Validate production settings before replacing a healthy process.
+compose run --rm --no-deps -T sunvina node --input-type=module <<'NODE'
+import {MongoClient} from 'mongodb'
+const e=process.env
+for(const name of ['PORT','MONGODB_URI','ADMIN_USERNAME','ADMIN_PASSWORD','JWT_SECRET','SITE_URL']){
+ if(!e[name]?.trim())throw Error('Missing '+name)
+}
+if(!/^[1-9][0-9]{0,4}$/.test(e.PORT)||Number(e.PORT)>65535)throw Error('Invalid PORT: expected 1-65535')
+if(Buffer.byteLength(e.JWT_SECRET)<32)throw Error('Invalid JWT_SECRET')
+if(!/^https?:\/\/[^/?#\s]+\/?$/.test(e.SITE_URL))throw Error('Invalid SITE_URL')
+if(e.SITE_URL.startsWith('https:')&&e.COOKIE_SECURE!=='true')throw Error('Set COOKIE_SECURE=true for HTTPS')
+try {
+ const client=new MongoClient(e.MONGODB_URI,{serverSelectionTimeoutMS:6000,...(e.MONGODB_USER?{auth:{username:e.MONGODB_USER,password:e.MONGODB_PASSWORD||''},authSource:e.MONGODB_AUTH_SOURCE||'admin'}:{})})
+ try { await client.db().command({ping:1}) } finally { await client.close() }
+} catch { console.error('MongoDB check failed'); process.exit(1) }
+NODE
+previous=$(readlink -f "$root/current" || true)
+start() {
+  compose up --no-build --no-deps --pull never -d --wait --wait-timeout 110 sunvina
+}
+if ! start; then
+  echo "New release failed health check" >&2
+  if [[ $previous == "$root/releases/"* && -s $previous/image.ref ]]; then
+    cd "$previous"
+    SUNVINA_IMAGE=$(cat image.ref)
+    if ! docker image inspect "$SUNVINA_IMAGE" >/dev/null 2>&1 && ! compose pull sunvina; then
+      echo "Rollback failed: previous image unavailable" >&2
+      exit 2
+    fi
+    if ! start; then
+      echo "Rollback failed: previous release is not healthy. Check docker logs $CONTAINER_NAME" >&2
+      exit 2
+    fi
+    echo "Previous release restored" >&2
+  else
+    echo "No previous release available for rollback" >&2
+    compose stop sunvina || true
+  fi
+  exit 1
+fi
+if [[ $previous == "$root/releases/"* && $previous != "$release" ]]; then
+  ln -sfn "$previous" "$root/previous"
+fi
+ln -sfn "$release" "$root/current"
+echo "Healthy: $CONTAINER_NAME"

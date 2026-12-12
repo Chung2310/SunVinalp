@@ -1,0 +1,59 @@
+name: Sun Vina Docker image check
+on:
+  workflow_dispatch:
+  workflow_call:
+    outputs:
+      image:
+        description: Tested GHCR image pinned by digest
+        value: ${{ jobs.image.outputs.image }}
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs:
+      image: ${{ steps.publish.outputs.image }}
+    env:
+      SUNVINA_IMAGE: sunvina:ci
+      COMPOSE_PROJECT_NAME: sunvina-ci
+      CONTAINER_NAME: sunvina-ci
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@v3
+      - name: Build image for verification
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: sunvina:ci
+          cache-from: type=gha,scope=sunvina
+          cache-to: type=gha,scope=sunvina,mode=max
+      - name: Run container with isolated MongoDB
+        run: bash deploy/smoke.sh
+      - name: Authenticate with GHCR
+        if: github.event_name == 'push' && (github.ref_name == 'develop' || github.ref_name == 'production')
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish verified image
+        id: publish
+        if: github.event_name == 'push' && (github.ref_name == 'develop' || github.ref_name == 'production')
+        run: |
+          set -euo pipefail
+          repo="ghcr.io/${GITHUB_REPOSITORY,,}"
+          tag="$repo:sha-$GITHUB_SHA"
+          docker tag sunvina:ci "$tag"
+          docker tag sunvina:ci "$repo:$GITHUB_REF_NAME"
+          docker push "$tag"
+          docker push "$repo:$GITHUB_REF_NAME"
+          ref=$(docker image inspect "$tag" --format '{{range .RepoDigests}}{{println .}}{{end}}' | grep -F "$repo@sha256:" | head -n1)
+          [[ "$ref" == "$repo@sha256:"* ]]
+          echo "image=$ref" >> "$GITHUB_OUTPUT"

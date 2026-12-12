@@ -1,0 +1,36 @@
+services:
+  sunvina:
+    image: ${SUNVINA_IMAGE:-sunvina:local}
+    container_name: ${CONTAINER_NAME:-sunvina}
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 30s
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: "${PORT:?Set PORT in .env}"
+      SUN_DATA: /app/data
+    ports:
+      - "${SUNVINA_BIND:-127.0.0.1}:${PORT}:${PORT}"
+    volumes:
+      - app_data:/app/data
+    networks:
+      - default_network
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+volumes:
+  app_data:
+networks:
+  default_network:
+    external: true
+    name: ${SUNVINA_NETWORK:-default_network}

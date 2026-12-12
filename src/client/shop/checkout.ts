@@ -1,0 +1,63 @@
+import { $ } from '../dom'
+import { bag, clearCart } from './cart'
+
+if ($('#lead')) {
+  const form = $('#lead')
+  const topic = form.querySelector<HTMLSelectElement>('[name=topic]')!
+  if (Object.keys(bag).length) topic.value = 'Đặt hàng'
+  if (location.search === '?dealer=1') topic.value = 'Hợp tác đại lý'
+  function topicChanged() {
+    const order = topic.value === 'Đặt hàng'
+    $('#delivery').hidden = !order
+    $('#lead button').textContent = order ? 'Gửi đơn hàng' : 'Gửi yêu cầu'
+    $('#selection').hidden = !['Đặt hàng', 'Tư vấn sản phẩm'].includes(topic.value)
+  }
+  topic.onchange = topicChanged
+  topicChanged()
+  form.onsubmit = async (event) => {
+    event.preventDefault()
+    const submit = $('#lead button'),
+      output = $('output')
+    const body = { ...Object.fromEntries(new FormData(form)), bag } as {
+      bag: typeof bag
+      topic: string
+      rating?: string
+      message: string
+      address: string
+    }
+    if (body.topic === 'Đặt hàng' && !Object.keys(bag).length) {
+      output.textContent = 'Vui lòng chọn sản phẩm trước khi đặt hàng.'
+      return
+    }
+    if (body.topic !== 'Đặt hàng') body.address = ''
+    if (body.rating && body.topic === 'Đánh giá sản phẩm')
+      body.message = body.rating + '/5 sao — ' + body.message.slice(0, 1480)
+    if (['Đánh giá sản phẩm', 'Ứng tuyển', 'Quà tặng'].includes(body.topic)) body.bag = {}
+    submit.disabled = true
+    output.textContent = 'Đang gửi yêu cầu…'
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      })
+      const data = await res.json()
+      if (res.status === 400) {
+        output.textContent = 'Vui lòng kiểm tra họ tên, số điện thoại và email.'
+        return
+      }
+      if (!res.ok || !data.received) throw Error()
+      if (body.bag === bag) clearCart()
+      form.innerHTML =
+        '<h3>Đã nhận ' +
+        (body.topic === 'Đặt hàng' ? 'đơn hàng' : 'yêu cầu') +
+        ' #SV' +
+        data.id +
+        '</h3><p>Sun Vina đã nhận được yêu cầu và sẽ liên hệ qua số điện thoại bạn cung cấp.</p><a href="/">Về trang chủ</a>'
+    } catch {
+      output.textContent = 'Chưa xác nhận được yêu cầu. Vui lòng gọi 0913 534 931 để được hỗ trợ.'
+    } finally {
+      submit.disabled = false
+    }
+  }
+}

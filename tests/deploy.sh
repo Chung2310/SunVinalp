@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+set -euo pipefail
+base=$(pwd)
+root=$(mktemp -d "$base/release-XXXXXX")
+export root
+trap 'cd "$base" && rm -rf -- "$root"' EXIT
+export GHCR_TOKEN=test SSH_HOST=host SSH_USER=test SSH_KNOWN_HOSTS=known SSH_KEY=key ENV_FILE_CONTENT=dummy GITHUB_RUN_ID=41 GITHUB_RUN_ATTEMPT=1 DEPLOY_ENV=staging GITHUB_ACTOR=chung2310
+IMAGE_REF="ghcr.io/demo/sunvina@sha256:$(printf '1%.0s' {1..64})"
+export IMAGE_REF
+ssh() { cat >/dev/null; }
+export -f ssh
+bash deploy/upload.sh
+echo 'Upload simulation passed'
+sed "s|^root=.*|root='$root'|" deploy/release.sh > "$root/script.sh"
+docker(){
+ if [[ $1 == login ]]; then cat >/dev/null; return 0; fi
+ if [[ "$*" == *' run '* ]]; then cat >/dev/null; return "$PREFLIGHT"; fi
+ if [[ "$*" == *' up '* ]]; then
+   echo "$SUNVINA_IMAGE" >> "$root/up"
+   if [[ $FAIL_REF == all || $SUNVINA_IMAGE == "$FAIL_REF" ]]; then return 1; fi
+ fi
+ return 0
+}
+flock(){ :; }
+ln(){ echo "$2" > "$3"; }
+readlink(){ cat "$2" 2>/dev/null; }
+export -f docker flock ln readlink
+export FAIL_REF=none PREFLIGHT=0
+deploy(){
+ mkdir -p "$root/releases/$1"
+ cd "$root/releases/$1"
+ cp "$base/docker-compose.yml" .
+ echo demo > .env
+ bash "$root/script.sh" staging "$IMAGE_REF" demo </dev/null
+}
+deploy 1
+before=$IMAGE_REF
+IMAGE_REF="ghcr.io/demo/sunvina@sha256:$(printf '2%.0s' {1..64})"
+FAIL_REF=$IMAGE_REF
+if deploy 2; then exit 1; fi
+[[ $(tail -1 "$root/up") == "$before" && $(wc -l < "$root/up") -eq 3 ]]
+FAIL_REF=none
+deploy 3
+[[ $(cat "$root/current") == "$root/releases/3" ]]
+echo 'Rollback and recovery simulation passed'
+PREFLIGHT=1
+if deploy 4; then exit 1; fi
+[[ $(wc -l < "$root/up") -eq 4 && $(cat "$root/current") == "$root/releases/3" ]]
+echo 'Preflight failure left current release untouched'
+PREFLIGHT=0
+FAIL_REF=all
+if deploy 5; then exit 1; else status=$?; fi
+[[ $status == 2 && $(cat "$root/current") == "$root/releases/3" ]]
+echo 'Rollback failure returned a distinct error'

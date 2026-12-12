@@ -1,0 +1,31 @@
+# Local development and CI only. VPS uses docker-compose.yml explicitly.
+services:
+  sunvina:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/sunvina
+      MONGODB_USER: ""
+      MONGODB_PASSWORD: ""
+  mongo:
+    image: mongo:8.0
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+    networks: [default_network]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand({ping:1}).ok || quit(1)"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+volumes:
+  mongo_data:
+networks:
+  default_network:
+    external: false
+    name: "${COMPOSE_PROJECT_NAME}_local"

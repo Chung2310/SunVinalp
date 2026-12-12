@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Quản trị | Sun Vina</title><link rel="stylesheet" href="/assets/font.css"><link rel="stylesheet" href="/admin.css"><link rel="icon" href="/assets/b0.webp"><script defer src="/assets/icons.js"></script><script defer src="/admin.js"></script></head>
+<body>
+<main id="login" hidden><form><img src="/assets/logo.jpg" alt="Sun Vina"><h1>Đăng nhập quản trị</h1>
+<label>Tên đăng nhập<input name="username" autocomplete="username" placeholder="Tên đăng nhập" required></label>
+<label>Mật khẩu<input type="password" name="password" autocomplete="current-password" required></label>
+<output></output><button class="primary">Đăng nhập</button><a href="/">Về cửa hàng</a></form></main>
+<div id="dashboard" hidden>
+<header><img src="/assets/logo.jpg" alt="Sun Vina"><a href="/" target="_blank">Xem cửa hàng ↗</a><button id="erpCheck">Kiểm tra ERP</button><button id="logout">Đăng xuất</button></header>
+<main class="workspace">
+<section id="metrics"></section>
+<nav><button data-page="order"><i data-lucide="shopping-bag"></i>Đơn hàng</button><button data-page="product"><i data-lucide="package"></i>Sản phẩm</button><button data-page="contact"><i data-lucide="messages-square"></i>Liên hệ</button></nav>
+<section class="list">
+<div class="tools"><input type="search" placeholder="Tìm kiếm..." aria-label="Tìm kiếm"><select id="filter" aria-label="Lọc trạng thái"></select><button id="reload" aria-label="Làm mới"><i data-lucide="refresh-cw"></i></button><button class="primary" id="new">+ Thêm sản phẩm</button></div>
+<div id="rows"></div></section></main></div>
+<dialog><div class="heading"><h2></h2><button id="close" aria-label="Đóng">×</button></div><form id="editor"></form></dialog>
+<div id="notice" role="status"></div></body></html>
+

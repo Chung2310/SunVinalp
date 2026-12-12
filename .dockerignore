@@ -1,0 +1,17 @@
+**
+!Dockerfile
+!package.json
+!package-lock.json
+!tsconfig.json
+!scripts/
+!scripts/**
+!tests/
+!tests/**
+!src/
+!src/**
+!public/
+!public/**
+**/.env*
+**/*.key
+**/*.pem
+**/node_modules
