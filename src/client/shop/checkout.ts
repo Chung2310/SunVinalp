@@ -32,7 +32,8 @@ if ($('#lead')) {
     if (body.topic !== 'Đặt hàng') body.address = ''
     if (body.rating && body.topic === 'Đánh giá sản phẩm')
       body.message = body.rating + '/5 sao — ' + body.message.slice(0, 1480)
-    if (['Đánh giá sản phẩm', 'Ứng tuyển', 'Quà tặng'].includes(body.topic)) body.bag = {}
+    if (!['Đặt hàng', 'Tư vấn sản phẩm'].includes(body.topic)) body.bag = {}
+    const ordered = JSON.stringify(body.bag)
     submit.disabled = true
     output.textContent = 'Đang gửi yêu cầu…'
     try {
@@ -47,7 +48,7 @@ if ($('#lead')) {
         return
       }
       if (!res.ok || !data.received) throw Error()
-      if (body.bag === bag) clearCart()
+      if (body.topic === 'Đặt hàng' && ordered === JSON.stringify(bag)) clearCart()
       form.innerHTML =
         '<h3>Đã nhận ' +
         (body.topic === 'Đặt hàng' ? 'đơn hàng' : 'yêu cầu') +

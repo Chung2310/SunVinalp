@@ -201,6 +201,10 @@ export function page(raw: string, res: ServerResponse, catalog: Catalog, site: s
     title = 'Tin tức và mẹo chăm sóc nhà cửa | Sun Vina'
     description = 'Mẹo giặt xả, lau sàn, rửa chén và chọn quà tặng cùng Sun Vina.'
     main = `<section class="wrap block listing">${crumbs([['Tin tức', path]])}<h1>Tin tức và mẹo hay</h1><div class="stories">${news}</div></section>`
+  } else if (path === '/gio-hang') {
+    title = 'Giỏ hàng | Sun Vina'
+    description = 'Xem sản phẩm đã chọn và gửi đơn hàng cho Sun Vina.'
+    main = `<section class="wrap basket-page">${crumbs([['Giỏ hàng', path]])}<h1>Giỏ hàng</h1><div id="basket"><noscript>Vui lòng bật JavaScript để xem giỏ hàng.</noscript></div></section>`
   } else if (path === '/lien-he') {
     title = 'Liên hệ Sun Vina | Tư vấn sản phẩm và hợp tác đại lý'
     description =
@@ -286,7 +290,7 @@ export function page(raw: string, res: ServerResponse, catalog: Catalog, site: s
       '<section class="wrap block listing"><h1>Không tìm thấy trang</h1><a href="/san-pham" class="cta">Xem sản phẩm</a></section>'
   }
   if (main) html = html.replace(/<main[^>]*>[^]*?<\/main>/, () => '<main>' + main + '</main>')
-  const noindex = status !== 200 || params.has('q') || params.has('review')
+  const noindex = status !== 200 || path === '/gio-hang' || params.has('q') || params.has('review')
   if (noindex) res.setHeader('X-Robots-Tag', 'noindex, follow')
   const meta = `<title>${esc(title)}</title>
  <meta name="description" content="${esc(description)}">

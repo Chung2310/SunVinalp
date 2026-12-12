@@ -1,4 +1,5 @@
-import type { Db } from 'mongodb'
+import { MongoBulkWriteError, type Db } from 'mongodb'
+import { log } from '../logger'
 import type { Product } from '../../shared/models'
 import seed from './products.json'
 
@@ -14,13 +15,18 @@ export async function seedProducts(db: Db) {
       { $max: { value: Math.max(last?._id ?? 0, seed.length - 1) } },
       { upsert: true },
     )
-  const result = await catalog.bulkWrite(
-    seed.map(({ source, url, ...item }, id) => ({
+  const variants = new Set<string>()
+  const operations = seed.map(({ source, url, ...item }, id) => {
+    // Keep both variants when the database enforces unique SKU values.
+    const sku = variants.has(item.sku) ? item.sku + '-SV' + id : item.sku
+    variants.add(item.sku)
+    return {
       updateOne: {
         filter: { _id: id },
         update: {
           $setOnInsert: {
             ...item,
+            sku,
             id,
             active: true,
             image: 'assets/' + id + '.jpg',
@@ -29,7 +35,19 @@ export async function seedProducts(db: Db) {
         },
         upsert: true,
       },
-    })),
-  )
-  return { inserted: result.upsertedCount, skipped: result.matchedCount }
+    }
+  })
+  try {
+    const result = await catalog.bulkWrite(operations)
+    return { inserted: result.upsertedCount, skipped: result.matchedCount }
+  } catch (error) {
+    if (error instanceof MongoBulkWriteError && error.code === 11000) {
+      const index = error.message.match(/index: ([A-Za-z0-9_.-]{1,60}) dup key/)?.[1]
+      log('error', 'products.unique_conflict', {
+        productId: error.result.getWriteErrors()[0]?.index,
+        operation: index,
+      })
+    }
+    throw error
+  }
 }

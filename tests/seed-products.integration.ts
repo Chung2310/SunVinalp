@@ -15,6 +15,7 @@ test('Nạp lại danh mục chỉ bổ sung ID thiếu và giữ thay đổi c�
     )
     const counters = db.collection<{ _id: string; value: number }>('counters')
     const total = seed.length
+    await products.createIndex({ sku: 1 }, { unique: true })
     assert.deepEqual(await seedProducts(db), { inserted: total, skipped: 0 })
     assert.equal(await products.countDocuments(), total)
     assert.deepEqual(await seedProducts(db), { inserted: 0, skipped: total })

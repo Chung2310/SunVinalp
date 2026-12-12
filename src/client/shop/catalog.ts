@@ -1,7 +1,6 @@
 import { groupPaths, productCard } from '../../shared/links'
 import { $, normalize } from '../dom'
 import { cart, change, dialog, icons, modal, refresh } from './cart'
-$('.cart').onclick = cart
 $('.close').onclick = () => dialog.close()
 dialog.onclick = (e) => {
   if (e.target === dialog) dialog.close()
@@ -52,10 +51,6 @@ document.addEventListener('click', (e) => {
   if ('add' in d) {
     change(Number(d.add), 1)
     cart()
-  }
-  if ('minus' in d || 'plus' in d) {
-    change(Number(d.minus ?? d.plus), 'plus' in d ? 1 : -1)
-    if (dialog.open) cart()
   }
 })
 if (home) {

@@ -1,4 +1,4 @@
-import { productPath } from '../../shared/links'
+import { escapeHTML, productPath } from '../../shared/links'
 import './consultation'
 import { $, money } from '../dom'
 import { cart, change, icons, modal, photo } from './cart'
@@ -12,7 +12,7 @@ function row(ids: number[]) {
       .filter((i) => products[i])
       .map(
         (i) =>
-          `<article><a href="${productPath(products[i]!)}">${photo(i)}${products[i]!.name}</a><b>${money(products[i]!.price)}</b><button data-add="${i}">Thêm vào giỏ</button></article>`,
+          `<article><a href="${productPath(products[i]!)}">${photo(i)}${escapeHTML(products[i]!.name)}</a><b>${money(products[i]!.price)}</b><button data-add="${i}">Thêm vào giỏ</button></article>`,
       )
       .join('') +
     '</div>'
