@@ -29,16 +29,18 @@ export SUNVINA_IMAGE="$image"
 compose config --quiet
 compose pull sunvina
 # Validate production settings before replacing a healthy process.
-compose run --rm --no-deps -T sunvina node --input-type=module <<'NODE'
+compose run --rm --no-deps -T sunvina node --input-type=module - "$stage" <<'NODE'
 import {MongoClient} from 'mongodb'
 const e=process.env
-for(const name of ['PORT','MONGODB_URI','ADMIN_USERNAME','ADMIN_PASSWORD','JWT_SECRET','SITE_URL']){
+for(const name of ['PORT','MONGODB_URI','ADMIN_USERNAME','ADMIN_PASSWORD','JWT_SECRET']){
  if(!e[name]?.trim())throw Error('Missing '+name)
 }
 if(!/^[1-9][0-9]{0,4}$/.test(e.PORT)||Number(e.PORT)>65535)throw Error('Invalid PORT: expected 1-65535')
 if(Buffer.byteLength(e.JWT_SECRET)<32)throw Error('Invalid JWT_SECRET')
-if(!/^https?:\/\/[^/?#\s]+\/?$/.test(e.SITE_URL))throw Error('Invalid SITE_URL')
-if(e.SITE_URL.startsWith('https:')&&e.COOKIE_SECURE!=='true')throw Error('Set COOKIE_SECURE=true for HTTPS')
+const site=e.SITE_URL||''
+if(!site&&process.argv[2]!=='staging')throw Error('Missing SITE_URL')
+if(site&&!/^https?:\/\/[^/?#\s]+\/?$/.test(site))throw Error('Invalid SITE_URL')
+if(site.startsWith('https:')&&e.COOKIE_SECURE!=='true')throw Error('Set COOKIE_SECURE=true for HTTPS')
 try {
  const client=new MongoClient(e.MONGODB_URI,{serverSelectionTimeoutMS:6000,...(e.MONGODB_USER?{auth:{username:e.MONGODB_USER,password:e.MONGODB_PASSWORD||''},authSource:e.MONGODB_AUTH_SOURCE||'admin'}:{})})
  try { await client.db().command({ping:1}) } finally { await client.close() }

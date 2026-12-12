@@ -54,7 +54,7 @@ Cấu hình tại GitHub Settings → Secrets and variables → Actions hoặc t
 
 GITHUB_TOKEN do GitHub cấp. Không cần tạo token GHCR riêng. Khi chưa có cache, SSH tin khóa máy chủ nhận được ở lần kết nối đầu tiên. GitHub Actions lưu khóa công khai theo nhánh sau khi triển khai thành công. Khi còn cache, SSH từ chối khóa khác. Nếu đổi VPS hoặc xoay khóa, xác minh khóa mới rồi xóa cache sunvina-host-v1-<nhánh> trong Actions → Caches. Nếu cache hết hạn, lần kết nối kế tiếp sẽ tin khóa đầu tiên trở lại.
 
-Trong ENV_FILE và ENV_FILE_PROD, điền PORT, SITE_URL, ADMIN_USERNAME, ADMIN_PASSWORD, JWT_SECRET và MONGODB_URI. Khai báo thông tin xác thực MongoDB khi cần. Đặt COOKIE_SECURE=true cho HTTPS. Dùng dấu nháy đơn trong tệp Compose nếu giá trị chứa ký tự $ hoặc #. Có thể để trống các biến ERP khi chưa tích hợp. Không dùng tài khoản ERP production ở staging.
+Trong ENV_FILE và ENV_FILE_PROD, điền PORT, ADMIN_USERNAME, ADMIN_PASSWORD, JWT_SECRET và MONGODB_URI. SITE_URL bắt buộc trên production. Staging có thể để trống SITE_URL khi chưa gắn tên miền, lúc đó liên kết SEO tuyệt đối sẽ dùng localhost. Khai báo thông tin xác thực MongoDB khi cần. Đặt COOKIE_SECURE=true cho HTTPS. Dùng dấu nháy đơn trong tệp Compose nếu giá trị chứa ký tự $ hoặc #. Có thể để trống các biến ERP khi chưa tích hợp. Không dùng tài khoản ERP production ở staging.
 
 ## Kiểm tra và khôi phục
 
