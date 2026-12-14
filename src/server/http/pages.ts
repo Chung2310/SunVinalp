@@ -1,4 +1,5 @@
 import { ConfigError } from '../config/error'
+import { sendText } from './text'
 import type { ServerResponse } from 'node:http'
 import { readFileSync } from 'node:fs'
 import type { Product, Catalog, Job, NewsPost } from '../../shared/models'
@@ -48,10 +49,10 @@ function published(post: NewsPost) {
   })
   return `<time datetime="${esc(post.publishedAt)}">${date}</time>`
 }
-function stories(posts: NewsPost[]) {
+function stories(posts: NewsPost[], lazy = false) {
   if (!posts.length) return '<p>Chưa có bài viết.</p>'
   const entry = (p: NewsPost, i: number) => `<a class="news-link" href="${esc(p.path)}">
-    <div class="news-cover"><img src="${esc(imagePath(p.image))}" alt="" ${i ? 'loading="lazy"' : ''}></div>
+    <div class="news-cover"><img src="${esc(imagePath(p.image))}" alt="" ${lazy || i ? 'loading="lazy"' : ''}></div>
     <div class="news-copy">${published(p)}<h3>${esc(p.title)}</h3>
     ${i === 0 || i >= 4 ? '<p>' + esc(p.summary) + '</p>' : ''}
     ${i === 0 ? '<span>Đọc tiếp <span aria-hidden="true">→</span></span>' : ''}</div></a>`
@@ -120,8 +121,7 @@ export function page(
   const path = url.pathname.replace(/\/+$/, '') || '/'
   const all = catalog.filter((p): p is Product => !!p)
   function reply(type: string, body: string, status = 200) {
-    res.writeHead(status, { 'Content-Type': type + '; charset=utf-8', 'Cache-Control': 'no-cache' })
-    res.end(body)
+    sendText(res, type + '; charset=utf-8', body, status)
   }
   const redirect = (to: string) => {
     res.writeHead(301, { Location: to })
@@ -363,12 +363,12 @@ export function page(
           '<div class="stories"></div>',
           () =>
             '<div class="stories">' +
-            stories(posts.slice(0, 4)) +
+            stories(posts.slice(0, 4), true) +
             '</div><a class="all-news" href="/tin-tuc">Xem tất cả tin tức →</a>',
         )
         .replace(
-          '<div id="photo"></div>',
-          '<div id="photo" style="background-image:url(/assets/b4.webp);background-position:center 81%"></div>',
+          '<title>',
+          '<link rel="preload" as="image" fetchpriority="high" media="(max-width: 540px)" href="/assets/cover-4-540.webp"><link rel="preload" as="image" fetchpriority="high" media="(width > 540px)" href="/assets/cover-4-900.webp"><title>',
         )
     }
     const grid = (s: string) =>

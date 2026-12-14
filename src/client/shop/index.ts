@@ -30,11 +30,6 @@ function productPage(i: number) {
     }
 }
 function landing() {
-  const about = $('.reasons')
-  about.insertAdjacentHTML(
-    'beforeend',
-    '<div class="collage"><img src="/assets/b3.webp" alt="Sun Vina"><img src="/assets/b6.webp" alt="Giặt xả Tery"></div>',
-  )
   $('#departments').innerHTML = (
     [
       ['Chăm sóc nhà cửa', 4, [19, 14, 17, 24, 22, 26, 25, 15]],
@@ -43,7 +38,7 @@ function landing() {
   )
     .map(
       ([title, n, ids]) =>
-        `<section class="block"><h2>${title}</h2><div class="band" style="--picture:url(assets/b${n}.webp)"><b>Tery</b>${title}</div><div class="shelf"><button aria-label="Trước" data-step="-1">‹</button>${row(ids)}<button aria-label="Sau" data-step="1">›</button></div></section>`,
+        `<section class="block"><h2>${title}</h2><div class="band" style="--picture:var(--cover-${n})"><b>Tery</b>${title}</div><div class="shelf"><button aria-label="Trước" data-step="-1">‹</button>${row(ids)}<button aria-label="Sau" data-step="1">›</button></div></section>`,
     )
     .join('')
   productVideos()

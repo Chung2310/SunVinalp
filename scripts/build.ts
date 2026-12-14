@@ -1,5 +1,6 @@
 import { build } from 'esbuild'
-import { cp, mkdir } from 'node:fs/promises'
+import { cp, mkdir, readFile, writeFile, glob } from 'node:fs/promises'
+import { gzipSync } from 'node:zlib'
 await mkdir('dist/public', { recursive: true })
 await cp('public', 'dist/public', { recursive: true })
 await Promise.all([
@@ -22,3 +23,6 @@ await Promise.all([
     outdir: 'dist/public',
   }),
 ])
+for await (const file of glob('dist/public/**/*.{css,js}')) {
+  await writeFile(file + '.gz', gzipSync(await readFile(file), { level: 9 }))
+}

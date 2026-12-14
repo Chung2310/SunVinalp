@@ -1,4 +1,5 @@
 import { page, origin } from './pages'
+import { acceptsGzip, sendText } from './text'
 import { env } from '../config/env'
 import { readFile } from 'node:fs/promises'
 import { extname, join } from 'node:path'
@@ -14,6 +15,7 @@ const mime: Record<string, string> = {
   '.webp': 'image/webp',
   '.jpg': 'image/jpeg',
   '.ttf': 'font/ttf',
+  '.woff2': 'font/woff2',
   '.mp4': 'video/mp4',
 }
 const site = origin(process.env.SITE_URL || 'http://localhost:' + env.port)
@@ -34,8 +36,7 @@ export async function serve(raw: string, res: ServerResponse) {
     return page(raw, res, catalog, site, jobs, news)
   }
   if (path === '/products.js') {
-    res.writeHead(200, { 'Content-Type': mime['.js'], 'Cache-Control': 'no-store' })
-    return res.end('const products=' + JSON.stringify(await storefront()))
+    return sendText(res, mime['.js'], 'const products=' + JSON.stringify(await storefront()))
   }
   const image = upload(path)
   const file =
@@ -43,12 +44,15 @@ export async function serve(raw: string, res: ServerResponse) {
     (path === '/' ? 'index.html' : ['/admin', '/admin/'].includes(path) ? 'admin.html' : path.slice(1))
   if (
     !image &&
-    !/^(admin\.(css|html|js)|index\.html|lien-he\.html|style\.css|store\.css|app\.js|assets\/[\w-]+\.(mp4|webp|jpg|ttf|css|js))$/.test(
+    !/^(admin\.(css|html|js)|index\.html|lien-he\.html|style\.css|store\.css|app\.js|assets\/[\w-]+\.(mp4|webp|jpg|ttf|woff2|css|js))$/.test(
       file,
     )
   )
     return json(res, 404, {})
-  const data = await readFile(image || join('dist/public', file))
-  res.writeHead(200, { 'Content-Type': mime[extname(file)] })
+  const compress = /\.(js|css)$/.test(file) && acceptsGzip(res)
+  const data = await readFile(image || join('dist/public', file + (compress ? '.gz' : '')))
+  if (compress) res.setHeader('Content-Encoding', 'gzip')
+  const cache = /\.(woff2|webp|jpg|mp4|ttf)$/.test(file) ? 'public, max-age=2592000' : 'no-cache'
+  res.writeHead(200, { 'Content-Type': mime[extname(file)], 'Cache-Control': cache })
   res.end(data)
 }

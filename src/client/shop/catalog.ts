@@ -83,13 +83,8 @@ if (home) {
   let current = 0
   const photo = $('#photo')
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
-  const pictures = slides.map(([id]) => {
-    const image = new Image()
-    image.src = '/assets/b' + id + '.webp'
-    return image
-  })
   function slidePhoto(next: number, direction: number) {
-    const picture = (index: number) => 'url("' + pictures[index].src + '")'
+    const picture = (index: number) => 'var(--cover-' + slides[index][0] + ')'
     const position = (index: number) => 'center ' + slides[index][5] + '%'
     photo.replaceChildren()
     if (current !== next && !reducedMotion.matches) {

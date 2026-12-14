@@ -95,6 +95,16 @@ h2:after {
 #departments > .block:first-child {
   padding-top: clamp(26px, 2.5vw, 40px);
 }
+/* Reserve space while the browser skips offscreen homepage sections. */
+#departments > .block,
+#departments ~ section {
+  content-visibility: auto;
+  overflow-clip-margin: 36px;
+  contain-intrinsic-block-size: auto 480px;
+}
+#departments ~ #products {
+  contain-intrinsic-block-size: auto 1100px;
+}
 .reasons {
   grid-template-columns: 1.08fr 1fr;
   text-align: left;
@@ -223,7 +233,7 @@ h2:after {
 .gift {
   background:
     linear-gradient(90deg, #f5eee6 43%, transparent 65%),
-    url(assets/b12.webp) right 69%/55% auto no-repeat #f5eee6;
+    url(assets/cover-12-640.webp) right 69%/55% auto no-repeat #f5eee6;
   padding: 64px 0;
 }
 .gift article {
@@ -902,7 +912,7 @@ aside a {
 .promo {
   background:
     linear-gradient(90deg, #f3f6de 28%, transparent 68%),
-    url(assets/b4.webp) right 78%/65% auto no-repeat #f3f6de;
+    var(--cover-4) right 78%/65% auto no-repeat #f3f6de;
   padding: 36px 15px;
   font-size: 22px;
   line-height: 1.4;
@@ -1011,7 +1021,7 @@ aside a {
     padding: 160px 0 20px;
     background:
       linear-gradient(0deg, #f6ede3 58%, transparent 76%),
-      url(assets/b12.webp) center 77% / cover;
+      url(assets/cover-12-640.webp) center 77% / cover;
   }
   .gift article {
     width: 100%;

@@ -183,7 +183,21 @@ nav svg {
   background: linear-gradient(116deg, #e6f6cb, #fffef0 50%);
   overflow: hidden;
 }
+:root {
+  --cover-4: url(/assets/cover-4-900.webp);
+  --cover-5: url(/assets/cover-5-900.webp);
+  --cover-6: url(/assets/cover-6-900.webp);
+}
+@media (max-width: 540px) {
+  :root {
+    --cover-4: url(/assets/cover-4-540.webp);
+    --cover-5: url(/assets/cover-5-540.webp);
+    --cover-6: url(/assets/cover-6-540.webp);
+  }
+}
 #photo {
+  background-image: var(--cover-4);
+  background-position: center 81%;
   overflow: hidden;
   position: absolute;
   inset: 0 0 0 auto;
@@ -203,7 +217,7 @@ nav svg {
   content: '';
   position: absolute;
   inset: 0;
-  background: url(assets/b5.webp) left top/40% auto no-repeat;
+  background: url(assets/leaves.webp) left top/40% auto no-repeat;
   mask-image: radial-gradient(ellipse 14% 24% at left top, black 30%, transparent);
   z-index: -1;
 }
@@ -453,7 +467,7 @@ aside a {
   align-items: center;
 }
 .building {
-  background: url(assets/b3.webp) center 71% / cover;
+  background: url(assets/cover-3-640.webp) center 71% / cover;
   aspect-ratio: 1.65;
   border-radius: 14px;
 }
