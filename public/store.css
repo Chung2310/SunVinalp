@@ -84,43 +84,53 @@ h2:after {
 }
 #about {
   background: white;
-  padding-bottom: 12px;
+  padding: clamp(22px, 2vw, 32px) 0 0;
+}
+#about h2 {
+  margin-bottom: 18px;
+}
+#about h2:after {
+  margin-top: 7px;
+}
+#departments > .block:first-child {
+  padding-top: clamp(26px, 2.5vw, 40px);
 }
 .reasons {
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1.08fr 1fr;
   text-align: left;
-  gap: 18px 44px;
+  gap: 14px 32px;
 }
 .reasons article {
-  padding-left: 70px;
+  padding-left: 52px;
   position: relative;
   align-self: center;
 }
 .reasons article svg {
   position: absolute;
-  left: 6px;
-  top: 7px;
+  left: 0;
+  top: 4px;
   color: #93a12b;
 }
 .reasons h3 {
   color: var(--green);
-  margin: 0 0 5px;
+  margin: 0 0 2px;
 }
 .collage {
   position: relative;
   grid-area: 1/2/5/3;
-  min-height: 380px;
+  min-height: 310px;
 }
 .collage img {
   position: absolute;
-  width: 65%;
-  height: 74%;
+  width: 60%;
+  height: 81%;
   object-fit: cover;
   object-position: 50% 78%;
   border-radius: 14px;
   box-shadow: 0 8px 28px #36451120;
 }
 .collage img + img {
+  object-position: 50% 91%;
   right: 0;
   bottom: 0;
   border: 6px solid white;
@@ -948,15 +958,35 @@ aside a {
   .service {
     padding: 16px 0;
   }
-  .reasons,
   .single,
   .records {
     grid-template-columns: 1fr;
     gap: 17px;
   }
+  .reasons {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+  .reasons article {
+    padding-left: 41px;
+  }
+  .reasons article svg {
+    width: 30px;
+    height: 30px;
+  }
   .collage {
     grid-area: auto;
-    min-height: 280px;
+    min-height: 0;
+    display: flex;
+    gap: 10px;
+  }
+  .collage img,
+  .collage img + img {
+    position: static;
+    width: calc(50% - 5px);
+    height: clamp(115px, 36vw, 190px);
+    border: 0;
+    border-radius: 10px;
   }
   .rail {
     gap: 10px;
