@@ -23,10 +23,31 @@ chmod 600 .env
 printf '%s\n' "$image" > image.ref
 docker_config=$(mktemp -d)
 export DOCKER_CONFIG="$docker_config"
-trap 'rm -f "$docker_config/config.json"; rmdir "$docker_config" 2>/dev/null || true' EXIT
+trap 'rm -f "$docker_config/config.json" "$docker_config/pull.log"; rmdir "$docker_config" 2>/dev/null || true' EXIT
 docker login ghcr.io -u "$actor" --password-stdin
 compose() {
   docker compose --project-name "$COMPOSE_PROJECT_NAME" --env-file .env -f docker-compose.yml "$@"
+}
+pull_image() {
+  local attempt delay log="$docker_config/pull.log"
+  for attempt in 1 2 3; do
+    if compose pull sunvina 2>&1 | tee "$log"; then
+      return 0
+    fi
+    # Retry only transient containerd ingest failures, always using the pinned digest.
+    if ! grep -Eq 'rename .*/ingest/[^ ]+/data .*/blobs/sha256/[^ ]+: no such file or directory' "$log"; then
+      return 1
+    fi
+    if (( attempt < 3 )); then
+      delay=$((attempt * 5))
+      echo "Containerd lost a layer during pull (attempt $attempt/3). Retrying in ${delay}s." >&2
+      sleep "$delay"
+    fi
+  done
+  echo 'Containerd failed to commit a layer three times. Check containerd and Docker logs on the VPS.' >&2
+  df -h /var/lib/containerd >&2 || true
+  df -i /var/lib/containerd >&2 || true
+  return 1
 }
 export SUNVINA_IMAGE="$image"
 # Keep manual Compose commands in the release directory consistent with CI.
@@ -39,7 +60,7 @@ if [[ $stage == staging ]]; then
   printf '\nSUNVINA_BIND=0.0.0.0\n' >> .env
 fi
 compose config --quiet
-compose pull sunvina
+pull_image
 # Validate production settings before replacing a healthy process.
 compose run --rm --no-deps -T sunvina node --input-type=module - "$stage" <<'NODE'
 import {MongoClient} from 'mongodb'
@@ -89,7 +110,7 @@ if ! start; then
       CONTAINER_NAME="sunvina-$stage"
     fi
     SUNVINA_IMAGE=$(cat image.ref)
-    if ! docker image inspect "$SUNVINA_IMAGE" >/dev/null 2>&1 && ! compose pull sunvina; then
+    if ! docker image inspect "$SUNVINA_IMAGE" >/dev/null 2>&1 && ! pull_image; then
       echo "Rollback failed: previous image unavailable" >&2
       exit 2
     fi

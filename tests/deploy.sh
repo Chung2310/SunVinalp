@@ -26,6 +26,15 @@ echo 'Upload simulation passed'
 sed "s|^root=.*|root='$root'|" deploy/release.sh > "$root/script.sh"
 docker(){
  if [[ $1 == login ]]; then cat >/dev/null; return 0; fi
+ if [[ "$*" == *' pull sunvina' ]]; then
+   echo "$SUNVINA_IMAGE" >> "$root/pulls"
+   if [[ ${PULL_ERROR:-} == denied ]]; then echo 'denied' >&2; return 1; fi
+   if (( $(wc -l < "$root/pulls") <= ${PULL_FAILURES:-0} )); then
+     echo 'failed commit on ref "layer-sha256:abc": commit failed: rename /var/lib/containerd/io.containerd.content.v1.content/ingest/def/data /var/lib/containerd/io.containerd.content.v1.content/blobs/sha256/abc: no such file or directory' >&2
+     return 1
+   fi
+   return 0
+ fi
  if [[ $1 == tag ]]; then
    printf '%s\n' "$2" > "$root/digest"
    echo "$3" > "$root/tag"
@@ -44,9 +53,11 @@ docker(){
  return 0
 }
 flock(){ :; }
+sleep(){ echo "$1" >> "$root/delays"; }
+df(){ :; }
 ln(){ echo "$2" > "$3"; }
 readlink(){ cat "$2" 2>/dev/null; }
-export -f docker flock ln readlink
+export -f docker flock ln readlink sleep df
 export FAIL_REF=none PREFLIGHT=0
 deploy(){
  mkdir -p "$root/releases/$1"
@@ -83,3 +94,15 @@ deploy 6 production
 [[ $(cat "$root/names") == 'ghcr.io/chung2310/sunvinalp:production sunvinalp-production sunvina-production' ]]
 [[ $(tail -1 "$root/bind") == SUNVINA_BIND=127.0.0.1 ]]
 echo 'Staging publishes IPv4 while production and rollback use their own configuration'
+up_count=$(wc -l < "$root/up")
+: > "$root/pulls"
+if PULL_FAILURES=3 deploy 7; then exit 1; fi
+[[ $(wc -l < "$root/pulls") -eq 3 && $(cat "$root/delays") == $'5\n10' ]]
+: > "$root/pulls"
+if PULL_ERROR=denied deploy 8; then exit 1; fi
+[[ $(wc -l < "$root/pulls") -eq 1 && $(wc -l < "$root/up") -eq $up_count ]]
+[[ $(cat "$root/current") == "$root/releases/6" ]]
+: > "$root/pulls"
+PULL_FAILURES=1 deploy 9
+[[ $(cat "$root/pulls") == "$IMAGE_REF"$'\n'"$IMAGE_REF" && $(cat "$root/current") == "$root/releases/9" ]]
+echo 'Transient layer errors retry by digest, persistent failures preserve the current release'
