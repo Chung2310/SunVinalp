@@ -39,3 +39,27 @@ test('Tư vấn không yêu cầu giỏ hàng nhưng cần đồng ý lưu thôn
   assert.ok(lead(input, items))
   assert.equal(lead({ ...input, consent: '' }, items), undefined)
 })
+test('Sản phẩm nhiều dung tích lấy giá và mã theo lựa chọn', () => {
+  const perfume = {
+    ...product,
+    id: 3,
+    name: 'Nước hoa',
+    price: 398000,
+    options: [
+      { label: '100ml', sku: 'P-100', price: 1980000 },
+      { label: '15ml', sku: 'P-15', price: 398000 },
+    ],
+  }
+  const catalog: Catalog = [...items, perfume]
+  const result = lead({ ...order, bag: { '3:0': 1, '3:1': 2 } }, catalog)!
+  assert.deepEqual(
+    result.lines.map((l) => [l.id, l.name, l.sku, l.price, l.qty]),
+    [
+      [3, 'Nước hoa – 100ml', 'P-100', 1980000, 1],
+      [3, 'Nước hoa – 15ml', 'P-15', 398000, 2],
+    ],
+  )
+  assert.equal(result.record.value, 2776000)
+  for (const bag of [{ 3: 1 }, { '3:2': 1 }, { '0:0': 1 }])
+    assert.equal(lead({ ...order, bag }, catalog), undefined)
+})

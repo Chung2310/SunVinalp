@@ -1,16 +1,26 @@
-import type { Product } from './models'
+import type { Catalog, Product } from './models'
 export function imagePath(path: string) {
   if (path.startsWith('https://res.cloudinary.com/')) return path
   return '/' + path.replace(/^\/+/, '')
 }
-export const groups = ['Tất cả', 'Nước rửa chén', 'Nước lau sàn', 'Giặt & giặt xả', 'Nước xả vải']
+export const groups = [
+  'Tất cả',
+  'Nước rửa chén',
+  'Nước lau sàn',
+  'Giặt & giặt xả',
+  'Nước xả vải',
+  'Nước hoa',
+]
 export const groupPaths = [
   '/san-pham',
   '/danh-muc/nuoc-rua-chen',
   '/danh-muc/nuoc-lau-san',
   '/danh-muc/nuoc-giat-xa',
   '/danh-muc/nuoc-xa-vai',
+  '/danh-muc/nuoc-hoa',
 ]
+// Brand shown after the category name in listing titles.
+export const groupBrand = (group: number) => (group === 5 ? 'Lapari' : 'Tery')
 export const normalize = (s: string) =>
   s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('đ', 'd')
 export const slug = (s: string) =>
@@ -27,8 +37,25 @@ export const escapeHTML = (value: string) =>
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#39;')
+// Cart keys are the product id, or `id:option` for a product sold in several sizes.
+export function cartItem(key: string, items: Catalog) {
+  const m = key.match(/^(0|[1-9]\d{0,5})(?::(0|[1-9]\d?))?$/)
+  const p = m ? items[+m[1]] : null
+  if (!m || !p) return
+  if (!p.options?.length)
+    return m[2] === undefined ? { p, name: p.name, sku: p.sku, price: p.price ?? null } : undefined
+  const o = m[2] === undefined ? undefined : p.options[+m[2]]
+  if (!o) return
+  return { p, name: p.name + ' – ' + o.label, sku: o.sku, price: o.price }
+}
+const cardPrice = (p: Product) => {
+  const prices = (p.options ?? []).flatMap((o) => (o.price ? [o.price] : []))
+  return prices.length
+    ? (prices.length > 1 ? 'Từ ' : '') + money(Math.min(...prices))
+    : money(p.price)
+}
 export const productCard = (p: Product) =>
-  `<article class="card"><a href="${productPath(p)}"><img src="${escapeHTML(imagePath(p.image))}" alt="${escapeHTML(p.name)}" loading="lazy" width="300" height="300">${escapeHTML(p.name)}</a><div class="line"><span class="price">${money(p.price)}</span><button class="add" data-add="${p.id}" aria-label="Thêm vào giỏ"><i data-lucide="shopping-bag"></i></button></div></article>`
+  `<article class="card"><a href="${productPath(p)}"><img src="${escapeHTML(imagePath(p.image))}" alt="${escapeHTML(p.name)}" loading="lazy" width="300" height="300">${escapeHTML(p.name)}</a><div class="line"><span class="price">${cardPrice(p)}</span><button class="add" data-add="${p.id}" aria-label="Thêm vào giỏ"><i data-lucide="shopping-bag"></i></button></div></article>`
 export const categoryLinks = (current = -1) =>
   groups
     .map(

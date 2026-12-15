@@ -20,11 +20,22 @@ function row(ids: number[]) {
   )
 }
 function productPage(i: number) {
+  const sizes = document.querySelectorAll<HTMLInputElement>('input[name=size]')
+  const selected = () => [...sizes].find((s) => s.checked)
+  sizes.forEach(
+    (s) =>
+      (s.onchange = () => {
+        const o = products[i]!.options![+s.value]
+        $('.single .price').textContent = money(o.price)
+        $('#sku').textContent = o.sku
+      }),
+  )
   for (const id of ['put', 'buy'])
     $('#' + id).onclick = () => {
       const q = $('#qty')
       if (!q.value || !q.reportValidity()) return
-      change(i, +q.value)
+      const size = selected()
+      change(size ? i + ':' + size.value : String(i), +q.value)
       if (id === 'buy') location.href = '/dat-hang'
       else cart()
     }

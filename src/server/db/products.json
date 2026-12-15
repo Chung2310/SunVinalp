@@ -279,5 +279,131 @@
     "source": "https://wwwshavina.com/san-pham/nuoc-xa-lam-mem-vai-tery-huong-som-mai-3-5kg/",
     "group": 4,
     "sku": "8938521383567"
+  },
+  {
+    "name": "Nước hoa Lapari Freedom EDP",
+    "source": "https://lapari.vn/products/nuoc-hoa-nu-lapari-freedom-edp-100ml",
+    "group": 5,
+    "price": 398000,
+    "sku": "LAPARI-FREEDOM",
+    "image": "assets/perfume-freedom.jpg",
+    "large": "assets/perfume-freedom-full.jpg",
+    "options": [
+      {
+        "label": "100ml",
+        "sku": "LAPARI-FREEDOM-100",
+        "price": 1980000
+      },
+      {
+        "label": "15ml",
+        "sku": "LAPARI-FREEDOM-15",
+        "price": 398000
+      }
+    ]
+  },
+  {
+    "name": "Nước hoa Lapari Shining EDP",
+    "source": "https://lapari.vn/products/nuoc-hoa-lapari-shining-edp-100ml",
+    "group": 5,
+    "price": 398000,
+    "sku": "LAPARI-SHINING",
+    "image": "assets/perfume-shining.jpg",
+    "large": "assets/perfume-shining-full.jpg",
+    "options": [
+      {
+        "label": "100ml",
+        "sku": "LAPARI-SHINING-100",
+        "price": 1980000
+      },
+      {
+        "label": "15ml",
+        "sku": "LAPARI-SHINING-15",
+        "price": 398000
+      }
+    ]
+  },
+  {
+    "name": "Nước hoa Lapari Melora EDP",
+    "source": "https://lapari.vn/products/nuoc-hoa-nu-lapari-melora-edp-100ml",
+    "group": 5,
+    "price": 398000,
+    "sku": "LAPARI-MELORA",
+    "image": "assets/perfume-melora.jpg",
+    "large": "assets/perfume-melora-full.jpg",
+    "options": [
+      {
+        "label": "100ml",
+        "sku": "LAPARI-MELORA-100",
+        "price": 1980000
+      },
+      {
+        "label": "15ml",
+        "sku": "LAPARI-MELORA-15",
+        "price": 398000
+      }
+    ]
+  },
+  {
+    "name": "Nước hoa Lapari Marina EDP",
+    "source": "https://lapari.vn/products/nuoc-hoa-unisex-lapari-marina-edp-15ml-100ml",
+    "group": 5,
+    "price": 398000,
+    "sku": "LAPARI-MARINA",
+    "image": "assets/perfume-marina.jpg",
+    "large": "assets/perfume-marina-full.jpg",
+    "options": [
+      {
+        "label": "100ml",
+        "sku": "LAPARI-MARINA-100",
+        "price": 1980000
+      },
+      {
+        "label": "15ml",
+        "sku": "LAPARI-MARINA-15",
+        "price": 398000
+      }
+    ]
+  },
+  {
+    "name": "Nước hoa Lapari Sweetness EDP",
+    "source": "https://lapari.vn/products/nuoc-hoa-nu-lapari-sweetness-edp-100ml",
+    "group": 5,
+    "price": 398000,
+    "sku": "LAPARI-SWEETNESS",
+    "image": "assets/perfume-sweetness.jpg",
+    "large": "assets/perfume-sweetness-full.jpg",
+    "options": [
+      {
+        "label": "100ml",
+        "sku": "LAPARI-SWEETNESS-100",
+        "price": 1980000
+      },
+      {
+        "label": "15ml",
+        "sku": "LAPARI-SWEETNESS-15",
+        "price": 398000
+      }
+    ]
+  },
+  {
+    "name": "Nước hoa Lapari Camillia EDP",
+    "source": "https://lapari.vn/products/nuoc-hoa-lapari-camilla-edp-15ml-100ml",
+    "group": 5,
+    "price": 398000,
+    "sku": "LAPARI-CAMILLIA",
+    "image": "assets/perfume-camillia.jpg",
+    "large": "assets/perfume-camillia-full.jpg",
+    "options": [
+      {
+        "label": "100ml",
+        "sku": "LAPARI-CAMILLIA-100",
+        "price": 1980000
+      },
+      {
+        "label": "15ml",
+        "sku": "LAPARI-CAMILLIA-15",
+        "price": 398000
+      }
+    ]
   }
 ]

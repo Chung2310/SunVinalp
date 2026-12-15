@@ -37,8 +37,10 @@ export async function product(d: Input) {
     price: d.price,
     code: clean(d.code, 40),
     weight: clean(d.net, 40),
+    // The admin form has no size fields, so keep the sizes a product already has.
+    ...(old.options ? { options: old.options } : {}),
   }
-  if (!p.name || !p.sku || ![1, 2, 3, 4].includes(p.group) || p.price === 0) return
+  if (!p.name || !p.sku || ![1, 2, 3, 4, 5].includes(p.group) || p.price === 0) return
   if (p.sku !== old.sku && (await catalog.findOne({ sku: p.sku }))) return
   if (d.photo) {
     const image = await savePhoto(d.photo, 'products')

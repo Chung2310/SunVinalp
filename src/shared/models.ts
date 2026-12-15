@@ -1,3 +1,9 @@
+// A size or other choice sold under one product page. Its index is part of the cart key.
+export interface ProductOption {
+  label: string
+  sku: string
+  price: number | null
+}
 export interface Product {
   id: number
   name: string
@@ -10,6 +16,7 @@ export interface Product {
   price?: number | null
   image: string
   large: string
+  options?: ProductOption[]
 }
 export interface Line {
   id: number

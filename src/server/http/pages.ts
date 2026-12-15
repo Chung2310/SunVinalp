@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 import type { Product, Catalog, Job, NewsPost } from '../../shared/models'
 import { articles, articlePaths } from '../../shared/articles'
 import {
+  groupBrand,
   groupPaths,
   groups,
   productPath,
@@ -203,13 +204,18 @@ export function page(
   const q = params.get('q')?.trim().slice(0, 120) || ''
   if (product) {
     const p = product
+    const prices = (p.options ?? []).flatMap((o) => (o.price ? [o.price] : []))
     image = imagePath(p.large)
     title = p.name + ' | Sun Vina'
     description =
       p.name +
       (p.net ? ' · ' + p.net : '') +
       '. ' +
-      (p.price ? 'Giá ' + money(p.price) + '. ' : 'Liên hệ Sun Vina để nhận báo giá. ') +
+      (prices.length > 1
+        ? 'Giá ' + money(Math.min(...prices)) + ' – ' + money(Math.max(...prices)) + '. '
+        : p.price
+          ? 'Giá ' + money(p.price) + '. '
+          : 'Liên hệ Sun Vina để nhận báo giá. ') +
       'Xem hướng dẫn sử dụng, cách bảo quản và đặt hàng tại Sun Vina.'
     main =
       '<section class="wrap page">' +
@@ -229,17 +235,29 @@ export function page(
       sku: p.sku,
       url: canonical,
       category: groups[p.group],
-      ...(p.price
+      ...(prices.length > 1
         ? {
             offers: {
-              '@type': 'Offer',
-              price: p.price,
+              '@type': 'AggregateOffer',
+              lowPrice: Math.min(...prices),
+              highPrice: Math.max(...prices),
+              offerCount: prices.length,
               priceCurrency: 'VND',
               url: canonical,
               seller: organization,
             },
           }
-        : {}),
+        : p.price
+          ? {
+              offers: {
+                '@type': 'Offer',
+                price: p.price,
+                priceCurrency: 'VND',
+                url: canonical,
+                seller: organization,
+              },
+            }
+          : {}),
     })
   } else if (story || post >= 4) {
     const [name, n, a, b] = story
@@ -321,12 +339,12 @@ export function page(
             .every((s) => normalize(p.name).includes(s)),
       )
       .sort((a, b) => Number(!!b.price) - Number(!!a.price))
-    const name = group > 0 ? groups[group] + ' Tery' : 'Sản phẩm Tery'
+    const name = group > 0 ? groups[group] + ' ' + groupBrand(group) : 'Sản phẩm Tery'
     if (!home) {
       title = (q ? 'Tìm kiếm sản phẩm' : name) + ' | Sun Vina'
       description =
         'Xem ' +
-        name.toLowerCase().replace('tery', 'Tery') +
+        name.toLowerCase().replace(groupBrand(group).toLowerCase(), groupBrand(group)) +
         ' tại Sun Vina. So sánh giá, hương thơm và dung tích, chọn sản phẩm phù hợp cho gia đình.'
       const trail =
         group > 0

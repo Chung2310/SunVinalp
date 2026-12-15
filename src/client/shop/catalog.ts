@@ -1,4 +1,4 @@
-import { groupPaths, productCard } from '../../shared/links'
+import { groupPaths, productCard, productPath } from '../../shared/links'
 import { $, normalize } from '../dom'
 import { cart, change, dialog, icons, modal, refresh } from './cart'
 $('.close').onclick = () => dialog.close()
@@ -49,8 +49,12 @@ document.addEventListener('click', (e) => {
   if ('sheet' in d) modal('<img src="/assets/b' + d.sheet + '.webp" alt="Tài liệu Sun Vina">', true)
 
   if ('add' in d) {
-    change(Number(d.add), 1)
-    cart()
+    const p = products[Number(d.add)]
+    if (p?.options?.length) location.href = productPath(p)
+    else {
+      change(d.add!, 1)
+      cart()
+    }
   }
 })
 if (home) {

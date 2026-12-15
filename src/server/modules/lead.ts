@@ -1,4 +1,5 @@
 import type { Input, Catalog, Lead, Line } from '../../shared/models'
+import { cartItem } from '../../shared/links'
 const labels = {
   topic: 'Nhu cầu',
   message: 'Lời nhắn',
@@ -40,19 +41,12 @@ export function lead(data: Input, items: Catalog): { record: Lead; lines: Line[]
     return
   let value = 0
   for (const [i, n] of Object.entries(data.bag)) {
-    if (
-      !/^(0|[1-9]\d*)$/.test(i) ||
-      !items[+i]?.active ||
-      typeof n !== 'number' ||
-      !Number.isInteger(n) ||
-      n < 1 ||
-      n > 999
-    )
-      return
-    const p = items[+i]!
-    lines.push({ id: +i, name: p.name, sku: p.sku, price: p.price ?? null, qty: n })
-    rows.push(n + ' × ' + p.name + (p.code ? ' (mã ' + p.code + ')' : ' (liên hệ)'))
-    value += n * (p.price || 0)
+    const item = cartItem(i, items)
+    if (!item?.p.active || typeof n !== 'number' || !Number.isInteger(n) || n < 1 || n > 999) return
+    const { p, name, sku, price } = item
+    lines.push({ id: p.id, name, sku, price, qty: n })
+    rows.push(n + ' × ' + name + (p.code ? ' (mã ' + p.code + ')' : price ? '' : ' (liên hệ)'))
+    value += n * (price || 0)
   }
   const cart = rows.join('\n')
   return {

@@ -1,5 +1,5 @@
 import { $, money } from '../dom'
-import { escapeHTML, imagePath, productPath } from '../../shared/links'
+import { cartItem, escapeHTML, imagePath, productPath } from '../../shared/links'
 import type { Catalog } from '../../shared/models'
 declare global {
   const products: Catalog
@@ -27,8 +27,7 @@ function loadBag(): Record<string, number> {
       const result: Record<string, number> = {}
       for (const [id, n] of Object.entries(stored)) {
         if (
-          /^(0|[1-9]\d*)$/.test(id) &&
-          products[+id] &&
+          cartItem(id, products) &&
           typeof n === 'number' &&
           Number.isInteger(n) &&
           n >= 1 &&
@@ -53,8 +52,8 @@ export function clearCart() {
   bag = {}
   save()
 }
-export function change(i: number, n: number) {
-  if (!products[i] || !Number.isInteger(n)) return
+export function change(i: string, n: number) {
+  if (!cartItem(i, products) || !Number.isInteger(n)) return
   const next = (bag[i] || 0) + n
   if (next <= 0) delete bag[i]
   else bag[i] = Math.min(999, next)
@@ -65,21 +64,20 @@ function contents(full: boolean) {
     quote = 0,
     count = 0
   const rows = Object.entries(bag)
-    .map(([key, n]) => {
-      const i = +key,
-        p = products[i]!,
-        name = escapeHTML(p.name)
+    .map(([i, n]) => {
+      const { p, price, name: label } = cartItem(i, products)!,
+        name = escapeHTML(label)
       count += n
-      if (p.price) total += p.price * n
+      if (price) total += price * n
       else quote += n
       return `<article class="basket-row">
-      <a class="basket-img" href="${productPath(p)}">${photo(i)}</a>
-      <div class="basket-info"><a href="${productPath(p)}">${name}</a><small>${money(p.price)}${p.price ? ' / sản phẩm' : ''}</small></div>
+      <a class="basket-img" href="${productPath(p)}">${photo(p.id)}</a>
+      <div class="basket-info"><a href="${productPath(p)}">${name}</a><small>${money(price)}${price ? ' / sản phẩm' : ''}</small></div>
       <div class="stepper">
       <button type="button" data-minus="${i}" aria-label="Giảm số lượng" ${n === 1 ? 'disabled' : ''}>−</button>
       <input type="number" inputmode="numeric" min="1" max="999" data-qty="${i}" value="${n}" aria-label="Số lượng ${name}">
       <button type="button" data-plus="${i}" aria-label="Tăng số lượng" ${n === 999 ? 'disabled' : ''}>+</button></div>
-      <b>${money((p.price || 0) * n)}</b>
+      <b>${money((price || 0) * n)}</b>
       <button type="button" class="remove-line" data-remove="${i}" aria-label="Xóa ${name}"><i data-lucide="trash-2"></i></button>
     </article>`
     })
@@ -129,7 +127,7 @@ document.addEventListener('click', (event) => {
   const key = d.minus ?? d.plus ?? d.remove
   if (key === undefined) return
   const area = btn.closest('#basket,#mini-cart,#selection')
-  change(+key, 'remove' in d ? -bag[key] : 'plus' in d ? 1 : -1)
+  change(key, 'remove' in d ? -bag[key] : 'plus' in d ? 1 : -1)
   area
     ?.querySelector<HTMLButtonElement>('[data-' + ('plus' in d ? 'plus' : 'minus') + '="' + key + '"]')
     ?.focus({ preventScroll: true })
@@ -143,7 +141,7 @@ document.addEventListener('change', (event) => {
     field.value = String(bag[key])
     return
   }
-  change(+key, n - bag[key])
+  change(key, n - bag[key])
 })
 function sync() {
   bag = loadBag()
