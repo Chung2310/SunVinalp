@@ -79,7 +79,7 @@ Chỉ phục vụ qua dist/server.mjs. Không công khai thư mục gốc, .env,
 
 src/server/db/products.json chứa 32 sản phẩm theo thứ tự hai trang Tery của Shavina. Chỉ số trong mảng cũng là tên ảnh và khóa giỏ hàng. Bảng giá Sun Vina áp dụng từ 01/11/2026 có trong public/assets/b14.webp và b15.webp. Đối chiếu khối lượng qua tên ảnh nguồn với các mã 101, 104, 201–206 và 307. Mã 104 áp dụng cho cả hương chanh và quế 1.600 g. Xác nhận các đối chiếu trước khi công bố. Những mục chưa xác định có giá Liên hệ. Giá trên ảnh bảng giá không tự thay đổi theo giá trên website.
 
-Trang chủ và trang liên hệ dùng chung public/style.css và mã TypeScript trong src/client/shop. Ảnh catalogue b1–b12, b16–b21 từ banner. Cẩm nang b22–b31 trích trang 12–21 của hồ sơ Sha Vina. Thông tin đăng ký Sun Vina lấy từ giấy đăng ký doanh nghiệp.
+Trang chủ và trang liên hệ dùng chung public/style.css và mã TypeScript trong src/client/shop. Ảnh catalogue b1–b12, b16–b21 từ banner. Cẩm nang b22–b31 trích trang 12–21 của hồ sơ Công ty Cổ phần SUN VINA. Thông tin đăng ký Sun Vina lấy từ giấy đăng ký doanh nghiệp.
 
 ## Giao diện và trang nội dung
 

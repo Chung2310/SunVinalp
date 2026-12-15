@@ -97,11 +97,11 @@ document.addEventListener('click', (e) => {
     modal('<img src="' + escapeHTML(imagePath(products[+d.zoom]!.large)) + '" alt="Tery">', true)
   if (d.record === '0')
     modal(
-      '<h3>Đăng ký doanh nghiệp</h3><p>Công ty Cổ phần Phát triển Thương mại và Đầu tư Sun Vina</p><p>Mã số doanh nghiệp 2301428314</p><p>Đăng ký lần đầu ngày 13/10/2026</p><p>Trụ sở tại Phố Sen, Thôn Ngọc Quan, Xã Lâm Thao, Thành phố Bắc Ninh.</p>',
+      '<h3>Đăng ký doanh nghiệp</h3><p>Công ty Cổ phần SUN VINA</p><p>Mã số doanh nghiệp 2301428314</p><p>Đăng ký lần đầu ngày 13/10/2026</p><p>Trụ sở tại Phố Sen, Thôn Ngọc Quan, Xã Lâm Thao, Thành phố Bắc Ninh.</p>',
     )
   if (d.record === '1')
     modal(
-      '<h3>Hồ sơ năng lực Sha Vina</h3><p>Các trang trích từ hồ sơ giới thiệu công ty.</p><div class="documents">' +
+      '<h3>Hồ sơ năng lực Công ty Cổ phần SUN VINA</h3><p>Các trang trích từ hồ sơ giới thiệu công ty.</p><div class="documents">' +
         [32, 33, 34, 35]
           .map(
             (n) =>
