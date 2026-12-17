@@ -1,16 +1,18 @@
-import { escapeHTML, imagePath, productPath } from '../../shared/links'
+import { collections, escapeHTML, imagePath, productPath } from '../../shared/links'
+import { loopShelf } from './shelf'
 import './consultation'
 import { $, money } from '../dom'
 import { cart, change, icons, modal, photo } from './cart'
 import { home } from './catalog'
 import { productVideos } from './videos'
 import './checkout'
+import { purchaseNotices } from './purchases'
 const params = new URLSearchParams(location.search)
-function row(ids: number[]) {
+function row(members: number[], featured: number[]) {
+  const ids = products.flatMap((p, i) => p && members.includes(p.group) ? [i] : [])
   return (
     '<div class="rail">' +
-    ids
-      .filter((i) => products[i])
+    [...featured.filter((i) => ids.includes(i)), ...ids.filter((i) => !featured.includes(i))]
       .map(
         (i) =>
           `<article><a href="${productPath(products[i]!)}">${photo(i)}${escapeHTML(products[i]!.name)}</a><b>${money(products[i]!.price)}</b><button data-add="${i}">Thêm vào giỏ</button></article>`,
@@ -41,17 +43,17 @@ function productPage(i: number) {
     }
 }
 function landing() {
-  $('#departments').innerHTML = (
-    [
-      ['Chăm sóc nhà cửa', 4, [19, 14, 17, 24, 22, 26, 25, 15]],
-      ['Chăm sóc quần áo', 6, [4, 6, 27, 30, 5, 7, 8, 28]],
-    ] as [string, number, number[]][]
-  )
-    .map(
-      ([title, n, ids]) =>
-        `<section class="block"><h2>${title}</h2><div class="band" style="--picture:var(--cover-${n})"><b>Tery</b>${title}</div><div class="shelf"><button aria-label="Trước" data-step="-1">‹</button>${row(ids)}<button aria-label="Sau" data-step="1">›</button></div></section>`,
-    )
+  const displays = [
+    { cover: 4, featured: [19, 14, 17, 24, 22, 26, 25, 15] },
+    { cover: 6, featured: [4, 6, 27, 30, 5, 7, 8, 28] },
+  ]
+  $('#departments').innerHTML = collections
+    .map(({ name, members }, i) => {
+      const { cover, featured } = displays[i]
+      return `<section class="block"><h2>${name}</h2><div class="band" style="--picture:var(--cover-${cover})"><b>Tery</b>${name}</div><div class="shelf" role="group" aria-label="${name}"><button aria-label="Trước" data-step="-1">‹</button>${row(members, featured)}<button aria-label="Sau" data-step="1">›</button></div></section>`
+    })
     .join('')
+  document.querySelectorAll<HTMLElement>('#departments .shelf').forEach(loopShelf)
   productVideos()
   $('#stars').innerHTML = [1, 2, 3, 4, 5]
     .map((n) => `<a href="/lien-he?review=${n}" aria-label="${n} sao">★</a>`)
@@ -59,6 +61,7 @@ function landing() {
 }
 if (home) landing()
 const detail = document.querySelector<HTMLElement>('[data-zoom]')
+if (home || detail || $('#sort')) purchaseNotices()
 if (detail?.dataset.zoom) productPage(Number(detail.dataset.zoom))
 if ($('#lead select[name=topic]')) {
   const form = $('#lead'),
@@ -99,11 +102,6 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest('button')
   if (!b) return
   const d = b.dataset
-  if (d.step)
-    b.parentElement!.querySelector('.rail')!.scrollBy({
-      left: +d.step * b.parentElement!.clientWidth,
-      behavior: 'smooth',
-    })
   if (d.zoom)
     modal('<img src="' + escapeHTML(imagePath(products[+d.zoom]!.large)) + '" alt="Tery">', true)
   if (d.record === '0')

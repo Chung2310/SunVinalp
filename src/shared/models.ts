@@ -64,6 +64,7 @@ export const applicationStates = [
 ]
 export const isApplication = (r: CustomerRequest<unknown>) => r.record.answers.topic === 'Ứng tuyển'
 export interface CustomerRequest<T = string> {
+  cvSize?: number
   job?: Pick<Job, 'id' | 'title' | 'location'>
   id: number
   created: T

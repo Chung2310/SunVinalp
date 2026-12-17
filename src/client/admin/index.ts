@@ -388,6 +388,7 @@ function request(r: CustomerRequest) {
  <div class="box"><b>${esc(c.customerName)}</b> · <a href="tel:${esc(c.phone)}">${esc(c.phone)}</a><small>${date(r)} · ${esc(a.topic)}</small><p>${[c.email, a.address, a.message].filter(Boolean).map(esc).join('<br>')}</p></div>
  ${r.lines.map((l) => `<div class="item">${esc(l.name)}<small>${esc(l.sku)} · ${l.qty} × ${price(l.price)}</small></div>`).join('')}
  ${isApplication(r) ? '<b>Vị trí · ' + esc(position(r)) + '</b>' : ''}
+ ${r.cvSize ? `<a href="/api/admin/cv/${r.id}" download>Tải CV (PDF · ${Math.ceil(r.cvSize / 1024)} KB)</a>` : ''}
  <label>Trạng thái<select name="status">${options(statuses(r), r.status)}</select></label>
  ${order ? `<label>Giá trị đơn đã chốt (₫)<input type="number" name="amount" min="0" max="1000000000000" placeholder="Chờ báo giá" value="${r.amount ?? ''}"></label><label class="inline"><input name="paid" type="checkbox" ${r.paid ? 'checked' : ''}>Đã thanh toán</label>` : ''}
  <label>Ghi chú nội bộ<textarea name="note" maxlength="2000" rows="3">${esc(r.note)}</textarea></label>

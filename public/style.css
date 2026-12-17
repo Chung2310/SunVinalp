@@ -331,7 +331,6 @@ aside a,
 .service,
 .reasons,
 #grid,
-footer .wrap,
 .story {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -407,6 +406,9 @@ h3 {
 #filters a:hover {
   background: var(--green);
   color: white;
+}
+#filters a {
+  padding-inline: 14px;
 }
 #results {
   text-align: center;
@@ -494,8 +496,7 @@ aside a {
   width: 100%;
   display: block;
 }
-#partner,
-footer {
+#partner {
   padding: 46px 0;
 }
 #partner .wrap {
@@ -520,21 +521,6 @@ summary {
   color: var(--deep);
   font-weight: 600;
 }
-footer {
-  background: #063d2e;
-  color: white;
-}
-footer .wrap {
-  grid-template-columns: 1.3fr 1fr 0.8fr;
-  gap: 6%;
-  font-size: 14px;
-  line-height: 2;
-}
-footer img {
-  padding: 6px;
-  background: white;
-  border-radius: 6px;
-}
 aside {
   position: fixed;
   bottom: 22px;
@@ -549,8 +535,25 @@ aside a {
   font-weight: 700;
   border: 2px solid white;
 }
-aside a:first-child {
-  background: #126bea;
+.contact-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.contact-actions .zalo {
+  border-radius: 24px;
+  padding: 9px 16px;
+}
+aside .zalo,
+.contact-actions .zalo {
+  background: #0062da;
+  color: white;
+  box-shadow: 0 3px 10px #003a8826;
+}
+aside .zalo:hover,
+.contact-actions .zalo:hover {
+  background: #004db3;
 }
 dialog {
   width: min(550px, 94%);
@@ -810,10 +813,6 @@ body:has(dialog[open]) {
     display: grid;
     justify-items: start;
   }
-  footer .wrap {
-    grid-template-columns: 1fr;
-    gap: 15px;
-  }
   aside {
     right: 6px;
     bottom: 10px;
@@ -841,13 +840,72 @@ body:has(dialog[open]) {
 .rates {
   display: flex;
   justify-content: center;
-  gap: 20px;
-  color: var(--green);
-  text-decoration: underline;
   margin: -14px 0 24px;
-  font-size: 14px;
 }
-aside a:first-child {
+.rates button,
+.price-controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 14px;
+  min-height: 42px;
+  border-radius: 24px;
+  color: var(--green);
+  background: var(--light);
+  font-size: 14px;
+  font-weight: 600;
+}
+.rates button {
+  border: 1px solid var(--green);
+  padding-inline: 20px;
+}
+.rates button:hover,
+.price-controls button[aria-pressed="true"] {
+  background: var(--green);
+  color: white;
+}
+dialog:has(.price-list) {
+  padding: 0;
+  width: min(1050px, 96vw);
+  max-width: 96vw;
+}
+.price-list h2 {
+  margin: 0;
+  padding: 18px 56px 12px 16px;
+  font-size: 19px;
+  text-align: left;
+}
+.price-list h2::after {
+  display: none;
+}
+.price-controls {
+  display: flex;
+  gap: 6px;
+  padding: 0 12px 12px;
+}
+.price-controls button {
+  padding-inline: clamp(8px, 2.5vw, 16px);
+}
+.price-controls .price-zoom {
+  margin-left: auto;
+  text-decoration: underline;
+  background: transparent;
+}
+.price-view {
+  max-height: calc(90dvh - 128px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.price-view img {
+  display: block;
+  width: 100%;
+  max-width: none;
+}
+.price-view.zoomed img {
+  width: max(150%, 1050px);
+}
+aside a[href="/lien-he"] {
   background: var(--green);
 }
 aside a:last-child {
@@ -927,9 +985,6 @@ select {
   }
   aside {
     bottom: 16px;
-  }
-  aside a:last-child {
-    display: none;
   }
 }
 @media (min-width: 801px) and (max-width: 1050px) {

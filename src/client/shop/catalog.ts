@@ -1,4 +1,4 @@
-import { groupPaths, productCard, productPath } from '../../shared/links'
+import { groupPaths, matchesCategory, productCard, productPath } from '../../shared/links'
 import { $, normalize } from '../dom'
 import { cart, change, dialog, icons, modal, refresh } from './cart'
 $('.close').onclick = () => dialog.close()
@@ -8,6 +8,33 @@ dialog.onclick = (e) => {
 $('#menu').onclick = () => $('nav').classList.toggle('open')
 $('.drop>button').onclick = () => ($('#categories').hidden = !$('#categories').hidden)
 export const home = !!$('.hero')
+$('.rates button')?.addEventListener('click', () => {
+  modal(`<section class="price-list" aria-label="Bảng giá Sun Vina">
+    <h2>Bảng giá Sun Vina</h2>
+    <div class="price-controls">
+      <button aria-pressed="true">Trang 1</button>
+      <button aria-pressed="false">Trang 2</button>
+      <button class="price-zoom">Phóng to</button>
+    </div>
+    <div class="price-view" tabindex="0"><img src="/assets/b14.webp" alt="Bảng giá Sun Vina trang 1"></div>
+  </section>`)
+  const view = $('.price-view')
+  const image = view.querySelector('img')!
+  const pages = document.querySelectorAll<HTMLButtonElement>('.price-controls [aria-pressed]')
+  pages.forEach((button, index) => {
+    button.onclick = () => {
+      pages.forEach((page) => page.setAttribute('aria-pressed', String(page === button)))
+      image.src = '/assets/b' + (14 + index) + '.webp'
+      image.alt = 'Bảng giá Sun Vina trang ' + (index + 1)
+      view.scrollTo(0, 0)
+    }
+  })
+  const zoom = $('.price-zoom')
+  zoom.onclick = () => {
+    zoom.textContent = view.classList.toggle('zoomed') ? 'Thu nhỏ' : 'Phóng to'
+    view.scrollTo(0, 0)
+  }
+})
 const category = Math.max(0, groupPaths.indexOf(location.pathname)),
   query = new URLSearchParams(location.search).get('q') || ''
 let limit = home ? 8 : Infinity
@@ -16,7 +43,7 @@ export function render() {
     .flatMap((p, i) => (p ? [{ ...p, i }] : []))
     .filter(
       (p) =>
-        (!category || p.group === category) &&
+        matchesCategory(category, p.group) &&
         normalize(query)
           .split(/\s+/)
           .every((x) => normalize(p.name).includes(x)),

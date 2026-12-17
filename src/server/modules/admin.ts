@@ -27,11 +27,25 @@ export async function admin(req: IncomingMessage, res: ServerResponse, path: str
         (id ? 28800 : 0) +
         (env.secure ? '; Secure' : ''),
     )
+  const download = path.match(/^\/api\/admin\/cv\/(\d+)$/)
+  if (req.method === 'GET' && download && session) {
+    const row = await requests.findOne(
+      { _id: Number(download[1]), 'record.answers.topic': 'Ứng tuyển' },
+      { projection: { cv: 1 } },
+    )
+    if (!row?.cv) return error('Không tìm thấy CV.', 404)
+    res.writeHead(200, {
+      'Content-Type': 'application/pdf',
+      'Content-Disposition': `attachment; filename="CV-SV${row._id}.pdf"`,
+      'Cache-Control': 'private, no-store',
+    })
+    return res.end(row.cv.value())
+  }
   if (req.method === 'GET' && path === '/api/admin/data' && session) {
     const [items, records, jobs, news] = await Promise.all([
       products(),
       requests
-        .find({}, { projection: { _id: 0 } })
+        .find({}, { projection: { _id: 0, cv: 0 } })
         .sort({ id: -1 })
         .toArray(),
       listJobs(true),
@@ -114,7 +128,7 @@ export async function admin(req: IncomingMessage, res: ServerResponse, path: str
       ? end(200)
       : error('Chưa gửi được. Kiểm tra cấu hình và dữ liệu trên ERP trước khi thử lại.', 409)
   if (path === '/api/admin/request') {
-    const r = await requests.findOne({ _id: d.id })
+    const r = await requests.findOne({ _id: d.id }, { projection: { cv: 0 } })
     if (
       !r ||
       typeof d.status !== 'string' ||

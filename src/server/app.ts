@@ -7,8 +7,8 @@ import { storefront } from './modules/products'
 import { lead } from './modules/lead'
 import { openPosition } from './modules/jobs'
 import { UploadError } from './integrations/cloudinary'
-import { receive, sync } from './modules/orders'
-import { json, parse } from './http/body'
+import { receive, sync, recentPurchases } from './modules/orders'
+import { json, parseContact } from './http/body'
 import { env } from './config/env'
 import { listenError } from './config/port'
 import { client } from './db/mongo'
@@ -32,17 +32,21 @@ const server = http
           }
         }
         if (path.startsWith('/api/admin/')) return await admin(req, res, path)
+        if (path === '/api/recent-purchases' && req.method === 'GET')
+          return json(res, 200, await recentPurchases())
         if (path === '/api/contact' && req.method === 'POST') {
           const ip = req.socket.remoteAddress ?? ''
           counts.set(ip, (counts.get(ip) || 0) + 1)
           if (counts.get(ip)! > 20) return json(res, 429, { received: false })
           let result
-          let body
+          let submission
           try {
-            body = await parse(req)
-          } catch {
+            submission = await parseContact(req)
+          } catch (error) {
+            if (error instanceof UploadError) throw error
             return json(res, 400, { received: false })
           }
+          const { body, cv } = submission
           result = lead(body, await storefront())
           if (!result) return json(res, 400, { received: false })
           let job
@@ -54,7 +58,7 @@ const server = http
               200,
             )
           }
-          const id = await receive(result.record, result.lines, job)
+          const id = await receive(result.record, result.lines, job, cv)
           void sync(id, 'auto')
           return json(res, 201, { received: true, id })
         }

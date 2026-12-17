@@ -13,6 +13,8 @@ import {
   escapeHTML as esc,
   imagePath,
   categoryLinks,
+  categoryNames,
+  matchesCategory,
   normalize,
   money,
 } from '../../shared/links'
@@ -303,14 +305,25 @@ export function page(
     description = checkout
       ? 'Kiểm tra sản phẩm và điền thông tin nhận hàng để Sun Vina xác nhận đơn.'
       : applying
-        ? 'Chọn vị trí và giới thiệu ngắn gọn về kinh nghiệm của bạn trong phần lời nhắn.'
+        ? 'Chọn vị trí bạn quan tâm và giới thiệu ngắn gọn về kinh nghiệm của bạn. Bạn có thể đính kèm CV để Sun Vina hiểu thêm về bạn.'
         : 'Gọi 0913 534 931 hoặc gửi yêu cầu tư vấn sản phẩm Tery, đặt hàng và nhận báo giá đại lý từ Sun Vina tại Bắc Ninh.'
     const fields = checkout
       ? '<input type="hidden" name="topic" value="Đặt hàng">'
       : applying
         ? `<input type="hidden" name="topic" value="Ứng tuyển"><label id="position">Vị trí ứng tuyển<select name="jobId"><option value="">Ứng tuyển tự do</option>${jobs.map((j) => `<option value="${j.id}">${esc(j.title)} · ${esc(j.location)}</option>`).join('')}</select></label>`
         : '<label>Nhu cầu<select name="topic"><option>Tư vấn sản phẩm</option><option>Đặt hàng</option><option>Hợp tác đại lý</option><option>Quà tặng</option><option>Đánh giá sản phẩm</option><option>Hỗ trợ khác</option></select></label>'
+    const cvField = `<div class="cv-field">
+      <label for="cv">CV của bạn <span>(không bắt buộc)</span></label>
+      <div class="cv-picker">
+        <i data-lucide="upload" aria-hidden="true"></i>
+        <div><b id="cv-name">Chọn tệp CV</b><small id="cv-hint">PDF · Tối đa 10 MB</small></div>
+        <input id="cv" type="file" name="cv" accept=".pdf,application/pdf" aria-describedby="cv-hint cv-error">
+      </div>
+      <button type="button" id="cv-remove" hidden>Bỏ tệp</button>
+      <div id="cv-error" role="alert"></div>
+    </div>`
     html = html
+      .replace('<main class="tint">', checkout ? '<main class="tint">' : `<main class="tint inquiry${applying ? ' careers' : ''}">`)
       .replace('<!--form-intro-->', `<h1>${heading}</h1><p>${description}</p>`)
       .replace(
         '<!--product-link-->',
@@ -326,20 +339,20 @@ export function page(
             ? 'Giới thiệu kinh nghiệm của bạn'
             : 'Sản phẩm, khu vực giao hàng hoặc câu hỏi của bạn',
       )
-      .replace('<!--topic-fields-->', () => fields)
+      .replace('<!--topic-fields-->', () => fields + (applying ? cvField : ''))
     if (!checkout) schema.push({ '@type': 'ContactPage', name: title, url: canonical })
   } else if ((path === '/' && !invalid) || group >= 0) {
     const home = path === '/'
     const list = all
       .filter(
         (p) =>
-          (group <= 0 || p.group === group) &&
+          matchesCategory(group, p.group) &&
           normalize(q)
             .split(/\s+/)
             .every((s) => normalize(p.name).includes(s)),
       )
       .sort((a, b) => Number(!!b.price) - Number(!!a.price))
-    const name = group > 0 ? groups[group] + ' ' + groupBrand(group) : 'Sản phẩm Tery'
+    const name = group > 0 ? categoryNames[group] + ' ' + groupBrand(group) : 'Sản phẩm Tery'
     if (!home) {
       title = (q ? 'Tìm kiếm sản phẩm' : name) + ' | Sun Vina'
       description =
