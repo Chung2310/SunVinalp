@@ -274,7 +274,7 @@ export function page(
           [name, path],
         ]
       : [[name, path]]
-    main = `<section class="wrap page${story ? ' news-detail' : ''}">${crumbs(trail)}<article class="post"><h1>${esc(name)}</h1>${story ? published(story) : ''}<p>${esc(a)}</p><img src="${esc(image)}" alt="${esc(name)}"><p>${esc(b)}</p>${story ? '<a href="/tin-tuc" class="news-back">← Xem tất cả tin tức</a>' : ''}<a class="cta" href="/lien-he">Liên hệ Sun Vina</a></article></section>`
+    main = `<section class="wrap page${story ? ' news-detail' : ''}">${crumbs(trail)}<article class="post"><h1>${esc(name)}</h1>${story ? published(story) : ''}<p>${esc(a)}</p><button data-enlarge aria-label="Phóng to ảnh bài viết"><img src="${esc(image)}" alt="${esc(name)}"></button><p>${esc(b)}</p>${story ? '<a href="/tin-tuc" class="news-back">← Xem tất cả tin tức</a>' : ''}<a class="cta" href="/lien-he">Liên hệ Sun Vina</a></article></section>`
     if (story) {
       type = 'article'
       schema.push({

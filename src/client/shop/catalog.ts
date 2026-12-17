@@ -85,14 +85,13 @@ document.addEventListener('click', (e) => {
   }
 })
 if (home) {
-  const slides: [number, number, string, string, string, number][] = [
+  const slides: [number, number, string, string, string][] = [
     [
       4,
       1,
       'Nước rửa chén',
       'sinh học Tery',
       'Làm sạch dầu mỡ, dịu nhẹ với da tay. Hương chanh tươi mát cho căn bếp mỗi ngày.',
-      81,
     ],
     [
       6,
@@ -100,7 +99,6 @@ if (home) {
       'Nước giặt xả',
       'sinh học Tery',
       'Chăm sóc từng sợi vải với hương hoa hồng, thảo mộc và nhiều lựa chọn khác.',
-      85,
     ],
     [
       5,
@@ -108,23 +106,24 @@ if (home) {
       'Nước lau sàn',
       'sinh học Tery',
       'Để mỗi bước chân trong nhà thêm dễ chịu với hương quế và hoa lily.',
-      87,
     ],
   ]
   let current = 0
   const photo = $('#photo')
+  $('#zoom-banner').onclick = () => {
+    const [cover, , title] = slides[current]
+    modal(`<img src="/assets/cover-${cover}-900.webp" alt="${title}">`, true)
+  }
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
   function slidePhoto(next: number, direction: number) {
     const picture = (index: number) => 'var(--cover-' + slides[index][0] + ')'
-    const position = (index: number) => 'center ' + slides[index][5] + '%'
     photo.replaceChildren()
     if (current !== next && !reducedMotion.matches) {
       const track = document.createElement('div')
       track.className = 'banner-track'
       for (const index of [current, next]) {
         const panel = document.createElement('div')
-        panel.style.backgroundImage = picture(index)
-        panel.style.backgroundPosition = position(index)
+        panel.style.setProperty('--picture', picture(index))
         panel.style.left = index === current ? '0' : direction * 100 + '%'
         track.append(panel)
       }
@@ -142,8 +141,7 @@ if (home) {
         motion,
       )
     }
-    photo.style.backgroundImage = picture(next)
-    photo.style.backgroundPosition = position(next)
+    photo.style.setProperty('--picture', picture(next))
   }
   let timer: number | undefined
   let paused = false

@@ -25,7 +25,7 @@
 <a href="/lien-he">Liên hệ</a></div></nav>
 <main>
 <section class="hero">
-<div id="photo"></div><div class="wrap"><div class="copy"><strong><i data-lucide="leaf"></i> Sống xanh mỗi ngày</strong>
+<div id="photo"></div><button id="zoom-banner" aria-label="Phóng to ảnh giới thiệu sản phẩm"></button><div class="wrap"><div class="copy"><strong><i data-lucide="leaf"></i> Sống xanh mỗi ngày</strong>
 <h1>Nước rửa chén<span>sinh học Tery</span></h1><p>Làm sạch dầu mỡ, dịu nhẹ với da tay. Hương chanh tươi mát cho căn bếp mỗi ngày.</p><button class="cta" id="discover">Khám phá ngay <i data-lucide="arrow-right"></i></button></div></div>
 <button class="prev" aria-label="Banner trước"><i data-lucide="chevron-left"></i></button><button class="next" aria-label="Banner tiếp theo"><i data-lucide="chevron-right"></i></button><div id="dots"></div>
 </section>
@@ -40,11 +40,36 @@
 <article><i data-lucide="flower-2"></i><h3>Hương thơm đa dạng</h3>Chọn hương chanh, quế, hoa hồng hoặc dòng rửa chén không mùi theo sở thích của gia đình.</article>
 <article><i data-lucide="house"></i><h3>Phù hợp nhu cầu</h3>Chai 800 ml tiện đặt cạnh bồn rửa. Can 10 lít phù hợp với gia đình đông người và cơ sở kinh doanh.</article>
 <article><i data-lucide="messages-square"></i><h3>Hỗ trợ trực tiếp</h3>Đội ngũ Sun Vina tại Bắc Ninh tư vấn lựa chọn sản phẩm, quy cách đóng gói và đơn hàng đại lý.</article>
-<div class="collage"><img loading="lazy" decoding="async" src="/assets/cover-3-640.webp" alt="Sun Vina"><img loading="lazy" decoding="async" src="/assets/cover-6-540.webp" alt="Giặt xả Tery"></div></div></div></section>
+<div class="collage">
+<button data-enlarge type="button" aria-label="Phóng to giới thiệu Sun Vina"><img loading="lazy" decoding="async" width="640" height="905" src="/assets/cover-3-640.webp" alt="Giới thiệu công ty Sun Vina"></button>
+<button data-enlarge type="button" aria-label="Phóng to thông tin nước giặt và nước xả Tery"><img loading="lazy" decoding="async" width="900" height="1273" src="/assets/cover-6-900.webp" alt="Nước giặt và nước xả vải Tery"></button>
+</div></div></div></section>
 <div id="departments" class="wrap"></div>
-<section class="gift"><div class="wrap"><article><h2>Quà tặng theo yêu cầu</h2><p>Chọn hương nước hoa và số lượng bộ quà tặng cho khách hàng, nhân viên hoặc người thân. Sun Vina sẽ tư vấn mẫu phù hợp với dịp tặng và ngân sách của bạn.</p><a class="cta" href="/lien-he?type=gift">Tư vấn quà tặng →</a></article></div></section>
+<section id="gift" class="wrap spotlight gift" aria-labelledby="gift-title">
+  <img class="spotlight-scene" loading="lazy" decoding="async" src="/assets/lapari-gift.webp" alt="Hộp quà nước hoa Lapari kèm thiệp">
+  <div class="spotlight-copy">
+    <span><i data-lucide="gift"></i> Nước hoa Lapari</span>
+    <h2 id="gift-title">Quà tặng theo yêu cầu</h2>
+    <p>Mỗi hộp quà gồm một chai nước hoa 15 ml và thiệp. Chọn một trong 6 hương thơm dành tặng người thân, nhân viên hoặc khách hàng.</p>
+    <div class="spotlight-actions">
+      <a class="cta" href="/lien-he?type=gift">Tư vấn quà tặng <i data-lucide="arrow-right"></i></a>
+      <button type="button" data-enlarge><img hidden loading="lazy" src="/assets/cover-12-640.webp" alt="Bộ quà tặng Lapari và 6 lựa chọn hương nước hoa">Xem 6 mùi hương</button>
+    </div>
+  </div>
+</section>
 <section id="products" class="wrap block"><h2>Sản phẩm Tery</h2><div class="rates"><button aria-haspopup="dialog"><i data-lucide="file-text"></i>Xem bảng giá</button></div><div id="filters"></div><div id="results" aria-live="polite"></div><div id="grid"></div><button id="more">Xem thêm sản phẩm</button></section>
-<section class="tint block"><div class="wrap story"><div class="building"></div><div><h2>Câu chuyện Sun Vina</h2><p>Từ Lâm Thao, Bắc Ninh, Sun Vina mang dòng sản phẩm vệ sinh sinh học Tery đến các gia đình và doanh nghiệp. Chúng tôi hướng đến những thay đổi nhỏ trong thói quen chăm sóc nhà cửa mỗi ngày.</p><p>Hồ sơ của Công ty Cổ phần SUN VINA giới thiệu quy trình sản xuất khép kín, từ lựa chọn nguyên liệu đến kiểm soát chất lượng các sản phẩm hóa mỹ phẩm gia dụng.</p><a href="/lien-he" class="cta">Liên hệ Sun Vina <i data-lucide="arrow-right"></i></a></div></div></section>
+<section id="story" class="wrap spotlight story" aria-labelledby="story-title">
+  <img class="spotlight-scene" loading="lazy" decoding="async" src="/assets/sunvina-story.webp" alt="Minh họa tòa nhà Sun Vina từ hồ sơ giới thiệu công ty">
+  <div class="spotlight-copy">
+    <span><i data-lucide="leaf"></i> Sống xanh mỗi ngày</span>
+    <h2 id="story-title">Câu chuyện Sun Vina</h2>
+    <p>Từ Lâm Thao, Bắc Ninh, Sun Vina mang dòng sản phẩm vệ sinh sinh học Tery đến từng căn bếp, góc giặt và không gian sống của các gia đình.</p>
+    <div class="spotlight-actions">
+      <a href="/lien-he" class="cta">Liên hệ Sun Vina <i data-lucide="arrow-right"></i></a>
+      <button type="button" data-enlarge><img hidden loading="lazy" src="/assets/cover-3-640.webp" alt="Giới thiệu công ty Sun Vina">Xem giới thiệu</button>
+    </div>
+  </div>
+</section>
 <div id="records" class="wrap records"><button data-record="0"><i data-lucide="file-check-2"></i>Đăng ký doanh nghiệp Sun Vina</button><button data-record="1"><i data-lucide="factory"></i>Hồ sơ năng lực Công ty Cổ phần SUN VINA</button></div>
 <section id="news" class="wrap block"><h2>Tin tức &amp; sự kiện</h2><div class="stories"></div></section>
 <section id="videos" class="wrap block"><h2>Video giới thiệu sản phẩm</h2><div class="movies"></div></section>

@@ -44,13 +44,13 @@ function productPage(i: number) {
 }
 function landing() {
   const displays = [
-    { cover: 4, featured: [19, 14, 17, 24, 22, 26, 25, 15] },
-    { cover: 6, featured: [4, 6, 27, 30, 5, 7, 8, 28] },
+    { theme: 'home', featured: [19, 14, 17, 24, 22, 26, 25, 15] },
+    { theme: 'fabric', featured: [4, 6, 27, 30, 5, 7, 8, 28] },
   ]
   $('#departments').innerHTML = collections
-    .map(({ name, members }, i) => {
-      const { cover, featured } = displays[i]
-      return `<section class="block"><h2>${name}</h2><div class="band" style="--picture:var(--cover-${cover})"><b>Tery</b>${name}</div><div class="shelf" role="group" aria-label="${name}"><button aria-label="Trước" data-step="-1">‹</button>${row(members, featured)}<button aria-label="Sau" data-step="1">›</button></div></section>`
+    .map(({ name, path, members }, i) => {
+      const { theme, featured } = displays[i]
+      return `<section class="block"><h2>${name}</h2><a class="band band-${theme}" href="${path}"><span><b>TERY</b>${name}</span><img loading="lazy" src="/assets/tery-${theme}-products.webp" alt=""></a><div class="shelf" role="group" aria-label="${name}"><button aria-label="Trước" data-step="-1">‹</button>${row(members, featured)}<button aria-label="Sau" data-step="1">›</button></div></section>`
     })
     .join('')
   document.querySelectorAll<HTMLElement>('#departments .shelf').forEach(loopShelf)
@@ -102,6 +102,10 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest('button')
   if (!b) return
   const d = b.dataset
+  if ('enlarge' in d) {
+    const image = b.querySelector('img')!
+    modal(`<img src="${escapeHTML(image.src)}" alt="${escapeHTML(image.alt)}">`, true)
+  }
   if (d.zoom)
     modal('<img src="' + escapeHTML(imagePath(products[+d.zoom]!.large)) + '" alt="Tery">', true)
   if (d.record === '0')
