@@ -8,6 +8,7 @@ import { json } from './body'
 import { storefront, upload } from '../modules/products'
 import { listJobs } from '../modules/jobs'
 import { publishedNews } from '../modules/news'
+import { adminPage } from '../../shared/admin-paths'
 const mime: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css',
@@ -20,10 +21,11 @@ const mime: Record<string, string> = {
 }
 const site = origin(process.env.SITE_URL || 'http://localhost:' + env.port)
 export async function serve(raw: string, res: ServerResponse) {
-  const path = raw.split('?')[0]
+  const pathname = raw.split('?')[0]
+  const path = adminPage(pathname) ? '/admin.html' : pathname
   if (path.startsWith('/admin')) res.setHeader('X-Robots-Tag', 'noindex, nofollow')
   if (
-    !['/admin', '/admin/', '/admin.html', '/products.js'].includes(path) &&
+    !['/admin.html', '/products.js'].includes(path) &&
     !path.startsWith('/assets/') &&
     !path.startsWith('/uploads/') &&
     !/\.(js|css)$/.test(path)
@@ -39,9 +41,7 @@ export async function serve(raw: string, res: ServerResponse) {
     return sendText(res, mime['.js'], 'const products=' + JSON.stringify(await storefront()))
   }
   const image = upload(path)
-  const file =
-    image ||
-    (path === '/' ? 'index.html' : ['/admin', '/admin/'].includes(path) ? 'admin.html' : path.slice(1))
+  const file = image || path.slice(1)
   if (
     !image &&
     !/^(admin\.(css|html|js)|index\.html|lien-he\.html|style\.css|store\.css|app\.js|assets\/[\w-]+\.(mp4|webp|jpg|ttf|woff2|css|js))$/.test(

@@ -3,16 +3,43 @@
 <body>
 <main id="login" hidden><form><img src="/assets/logo.jpg" alt="Sun Vina"><h1>Đăng nhập quản trị</h1>
 <label>Tên đăng nhập<input name="username" autocomplete="username" placeholder="Tên đăng nhập" required></label>
-<label>Mật khẩu<input type="password" name="password" autocomplete="current-password" required></label>
-<output></output><button class="primary">Đăng nhập</button><a href="/">Về cửa hàng</a></form></main>
+<div class="password-field">
+  <label for="login-password">Mật khẩu</label>
+  <div class="password-input">
+    <input id="login-password" type="password" name="password" autocomplete="current-password" required>
+    <button type="button" id="toggle-password" aria-controls="login-password" aria-label="Hiện mật khẩu" title="Hiện mật khẩu">
+      <i data-lucide="eye" aria-hidden="true"></i><i data-lucide="eye-off" aria-hidden="true"></i>
+    </button>
+  </div>
+</div>
+<output role="alert"></output><button type="submit" class="primary">Đăng nhập</button><a href="/">Về cửa hàng</a></form></main>
 <div id="dashboard" hidden>
-<header><img src="/assets/logo.jpg" alt="Sun Vina"><a href="/" target="_blank">Xem cửa hàng ↗</a><button id="erpCheck">Kiểm tra ERP</button><button id="logout">Đăng xuất</button></header>
+<nav id="sidebar" aria-label="Quản trị Sun Vina">
+  <div class="sidebar-brand">
+    <img src="/assets/logo.jpg" alt="Sun Vina">
+    <button class="mobile-menu" aria-label="Đóng menu" popovertarget="sidebar" popovertargetaction="hide"><i data-lucide="x"></i></button>
+  </div>
+  <a data-page="order"><i data-lucide="shopping-bag"></i>Đơn hàng</a>
+  <a data-page="product"><i data-lucide="package"></i>Sản phẩm</a>
+  <details id="contacts">
+    <summary><i data-lucide="messages-square"></i>Liên hệ<i data-lucide="chevron-down"></i></summary>
+    <div id="request-pages"></div>
+  </details>
+  <a data-page="news"><i data-lucide="newspaper"></i>Tin tức</a>
+  <a data-page="job"><i data-lucide="briefcase"></i>Tuyển dụng</a>
+  <a data-page="application"><i data-lucide="users"></i>Ứng viên</a>
+  <div class="sidebar-actions">
+    <a href="/" target="_blank" rel="noopener"><i data-lucide="external-link"></i>Xem cửa hàng</a>
+    <button id="erpCheck"><i data-lucide="database"></i><span>Kiểm tra ERP</span></button>
+    <button id="logout"><i data-lucide="log-out"></i>Đăng xuất</button>
+  </div>
+</nav>
 <main class="workspace">
+<header>
+  <button class="mobile-menu" aria-label="Mở menu" popovertarget="sidebar"><i data-lucide="menu"></i></button>
+  <h1 id="page-title"></h1>
+</header>
 <section id="metrics"></section>
-<nav><button data-page="order"><i data-lucide="shopping-bag"></i>Đơn hàng</button><button data-page="product"><i data-lucide="package"></i>Sản phẩm</button><button data-page="contact"><i data-lucide="messages-square"></i>Liên hệ</button>
-<button data-page="news"><i data-lucide="newspaper"></i>Tin tức</button>
-<button data-page="job"><i data-lucide="briefcase"></i>Tuyển dụng</button>
-<button data-page="application"><i data-lucide="users"></i>Ứng viên</button></nav>
 <section class="list">
 <div class="tools"><input type="search" placeholder="Tìm kiếm..." aria-label="Tìm kiếm"><select id="filter" aria-label="Lọc trạng thái"></select><button id="reload" aria-label="Làm mới"><i data-lucide="refresh-cw"></i></button><button class="primary" id="new">+ Thêm sản phẩm</button></div>
 <div id="rows"></div></section></main></div>

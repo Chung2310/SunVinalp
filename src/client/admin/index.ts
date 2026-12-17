@@ -1,6 +1,8 @@
 import { imagePath } from '../../shared/links'
+import { adminPage, adminPaths } from '../../shared/admin-paths'
 import { api } from './api'
 import { photo } from './image'
+import { requestPage, requestTabs } from './requests'
 import { errorText, $, groups, money, normalize } from '../dom'
 import {
   applicationStates,
@@ -41,13 +43,39 @@ filter.before(jobFilter)
 let data: Dashboard,
   page = 'order',
   timer: ReturnType<typeof setTimeout>
+$('#request-pages').innerHTML = requestTabs
+  .map(({ page, title, icon }) => `<a data-page="${page}"><i data-lucide="${icon}"></i>${title}</a>`)
+  .join('')
 lucide.createIcons()
+const sidebar = $('#sidebar')
+const pages = sidebar.querySelectorAll<HTMLAnchorElement>('a[data-page]')
+pages.forEach((link) => { link.href = adminPaths[link.dataset.page!] })
+const contacts = document.querySelector<HTMLDetailsElement>('#contacts')!
+const compact = matchMedia('(max-width: 1000px)')
+function adaptSidebar() {
+  sidebar.popover = compact.matches ? 'auto' : null
+}
+compact.addEventListener('change', adaptSidebar)
+adaptSidebar()
+function closeSidebar() {
+  if (sidebar.matches(':popover-open')) sidebar.hidePopover()
+}
 function notice(text: string) {
   $('#notice').textContent = text
   clearTimeout(timer)
   timer = setTimeout(() => ($('#notice').textContent = ''), 3800)
 }
+const passwordInput = document.querySelector<HTMLInputElement>('#login-password')!
+const passwordToggle = $('#toggle-password')
+function showPassword(visible: boolean) {
+  passwordInput.type = visible ? 'text' : 'password'
+  passwordToggle.title = visible ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'
+  passwordToggle.setAttribute('aria-label', passwordToggle.title)
+}
+passwordToggle.onclick = () => showPassword(passwordInput.type === 'password')
 function login() {
+  closeSidebar()
+  showPassword(false)
   dialog.close()
   data = { items: [], jobs: [], news: [], records: [], orderStates: [], contactStates: [] }
   $('#dashboard').hidden = true
@@ -60,7 +88,9 @@ const values = (form: HTMLFormElement) => Object.fromEntries(new FormData(form))
 $('#login form').onsubmit = async (e) => {
   e.preventDefault()
   const form = $('#login form')
-  form.querySelector('button')!.disabled = true
+  const submit = form.querySelector<HTMLButtonElement>('button[type=submit]')!
+  showPassword(false)
+  submit.disabled = true
   try {
     await api('login', values(form))
     form.reset()
@@ -69,7 +99,7 @@ $('#login form').onsubmit = async (e) => {
   } catch (err) {
     form.querySelector('output')!.textContent = errorText(err)
   } finally {
-    form.querySelector('button')!.disabled = false
+    submit.disabled = false
   }
 }
 $('#logout').onclick = async () => {
@@ -92,13 +122,15 @@ async function load() {
     ['Tổng đơn hàng', orders.length],
     ['Sản phẩm đang bán', data.items.filter((p) => p.active).length],
     [
-      'Liên hệ mới',
+      'Yêu cầu mới',
       data.records.filter((r) => r.kind === 'contact' && !isApplication(r) && r.status === 'Mới').length,
     ],
   ]
     .map(([text, n]) => `<article>${text}<b>${n}</b></article>`)
     .join('')
-  switchPage(page)
+  switchPage(adminPage(location.pathname) ?? 'order')
+  if (location.pathname !== adminPaths[page])
+    history.replaceState(null, '', adminPaths[page] + location.search + location.hash)
 }
 function switchPage(target: string) {
   if (page !== target) {
@@ -116,9 +148,18 @@ function switchPage(target: string) {
     )
     jobFilter.value = selected
   }
-  document
-    .querySelectorAll<HTMLButtonElement>('nav button')
-    .forEach((b) => b.classList.toggle('active', b.dataset.page === page))
+  const inContacts = requestTabs.some((tab) => tab.page === page)
+  if (inContacts) contacts.open = true
+  contacts.classList.toggle('selected', inContacts)
+  pages.forEach((link) => {
+    const active = link.dataset.page === page
+    link.classList.toggle('active', active)
+    if (active) {
+      link.setAttribute('aria-current', 'page')
+      $('#page-title').textContent = link.textContent
+      document.title = link.textContent + ' | Quản trị Sun Vina'
+    } else link.removeAttribute('aria-current')
+  })
   const products = page === 'product'
   const hiring = page === 'job'
   const writing = page === 'news'
@@ -132,7 +173,7 @@ function switchPage(target: string) {
         ? 'Tìm ứng viên, điện thoại, vị trí'
         : products
           ? 'Tìm theo tên hoặc mã sản phẩm'
-          : 'Tìm theo mã, khách hàng, số điện thoại'
+          : page === 'order' ? 'Tìm theo mã, khách hàng, số điện thoại' : 'Tìm tên, điện thoại hoặc nội dung'
   filter.innerHTML =
     '<option value="">Tất cả trạng thái</option>' +
     options(
@@ -157,6 +198,14 @@ function switchPage(target: string) {
   render()
 }
 const norm = normalize
+function requestPreview(r: CustomerRequest) {
+  const { topic, message } = r.record.answers
+  const rating = page === 'review' && message.match(/^([1-5])\/5\s*[—–-]\s*/)
+  const content = rating ? message.slice(rating[0].length) : message
+  const score = rating ? `<b class="rating">${rating[1]}/5 ★</b>` : ''
+  const label = page === 'contact' && topic !== 'Hỗ trợ khác' ? `<b>${esc(topic)}</b>` : ''
+  return score + label + `<span class="request-preview">${esc(content || 'Không có lời nhắn')}</span>`
+}
 const badge = (s: string) =>
   `<span class="pill ${s === 'Mới' ? 'wait' : ['Bản nháp', 'Đã ẩn', 'Đã hủy', 'Đã đóng', 'Không phù hợp'].includes(s) ? 'off' : ''}">${esc(s)}</span>`
 const syncLabel = (r: CustomerRequest) =>
@@ -220,13 +269,13 @@ function render() {
   const applicants = page === 'application'
   const list = isProduct
     ? [...data.items].reverse()
-    : data.records.filter((r) => (isApplication(r) ? applicants : r.kind === page))
+    : data.records.filter((r) => requestPage(r) === page)
   const headings = isProduct
     ? ['Sản phẩm', 'Danh mục', 'Giá bán', 'Trạng thái', '']
     : [
         'Mã và thời gian',
         applicants ? 'Ứng viên' : 'Khách hàng',
-        applicants ? 'Vị trí' : page === 'order' ? 'Giá trị đơn' : 'Nhu cầu',
+        applicants ? 'Vị trí' : page === 'order' ? 'Giá trị đơn' : page === 'review' ? 'Đánh giá' : 'Lời nhắn',
         'Trạng thái',
         '',
       ]
@@ -243,13 +292,15 @@ function render() {
             r.record.phone,
             r.record.email,
             r.record.answers.cart,
+            r.record.answers.topic,
+            r.record.answers.message,
             applicants ? position(r) : '',
           ]
       if (applicants && !isProduct && jobFilter.value && String(r.job?.id) !== jobFilter.value) return ''
       if (!norm(text.join(' ')).includes(norm(search.value.trim()))) return ''
       const cells = isProduct
         ? `<td><div class="thumb"><img src="${esc(imagePath(r.image))}" alt=""><div>${esc(r.name)}<small>${esc(r.sku)}</small></div></div></td><td>${groups[r.group]}</td><td>${price(r.price)}</td>`
-        : `<td><b>#SV${r.id}</b><small>${date(r)}</small></td><td>${esc(r.record.customerName)}<small>${esc(r.record.phone)}</small></td><td>${applicants ? esc(position(r)) : page === 'order' ? price(r.amount) + '<small>' + (r.paid ? 'Đã thanh toán' : 'Chưa thanh toán') + '</small>' : esc(r.record.answers.topic)}</td>`
+        : `<td><b>#SV${r.id}</b><small>${date(r)}</small></td><td>${esc(r.record.customerName)}<small>${esc(r.record.phone)}</small></td><td>${applicants ? esc(position(r)) : page === 'order' ? price(r.amount) + '<small>' + (r.paid ? 'Đã thanh toán' : 'Chưa thanh toán') + '</small>' : requestPreview(r)}</td>`
       return `<tr>${cells}<td>${badge(status)}${isProduct ? '' : '<small>' + syncLabel(r) + '</small>'}</td><td><button data-id="${r.id}">${isProduct ? 'Chỉnh sửa' : 'Chi tiết'}</button></td></tr>`
     })
     .join('')
@@ -266,7 +317,7 @@ function render() {
           ? 'Chưa có đơn hàng. Đơn khách gửi từ cửa hàng sẽ xuất hiện tại đây.'
           : applicants
             ? 'Chưa có hồ sơ ứng tuyển.'
-            : 'Chưa có liên hệ.') +
+            : page === 'review' ? 'Chưa có đánh giá sản phẩm.' : 'Chưa có yêu cầu trong mục này.') +
       '</div>'
 }
 function openEditor(
@@ -383,7 +434,7 @@ function request(r: CustomerRequest) {
     c = r.record,
     a = c.answers
   openEditor(
-    (isApplication(r) ? 'Ứng viên' : order ? 'Đơn hàng' : 'Liên hệ') + ' #SV' + r.id,
+    (isApplication(r) ? 'Ứng viên' : order ? 'Đơn hàng' : a.topic) + ' #SV' + r.id,
     `
  <div class="box"><b>${esc(c.customerName)}</b> · <a href="tel:${esc(c.phone)}">${esc(c.phone)}</a><small>${date(r)} · ${esc(a.topic)}</small><p>${[c.email, a.address, a.message].filter(Boolean).map(esc).join('<br>')}</p></div>
  ${r.lines.map((l) => `<div class="item">${esc(l.name)}<small>${esc(l.sku)} · ${l.qty} × ${price(l.price)}</small></div>`).join('')}
@@ -421,16 +472,30 @@ function request(r: CustomerRequest) {
 $('#close').onclick = () => dialog.close()
 $('#new').onclick = () => (page === 'news' ? news() : page === 'job' ? job() : product())
 $('#reload').onclick = () => load().catch((err) => notice(errorText(err)))
-$('nav').onclick = (e) => {
-  const b = e.target instanceof Element && e.target.closest('button')
-  if (b) switchPage(b.dataset.page!)
+function navigate(target: string) {
+  if (target !== page) history.pushState(null, '', adminPaths[target])
+  switchPage(target)
+  closeSidebar()
+  window.scrollTo(0, 0)
 }
+sidebar.onclick = (e) => {
+  const link = e.target instanceof Element && e.target.closest<HTMLAnchorElement>('a[data-page]')
+  if (!link || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return
+  e.preventDefault()
+  navigate(link.dataset.page!)
+}
+window.addEventListener('popstate', () => {
+  if ($('#dashboard').hidden) return
+  dialog.close()
+  closeSidebar()
+  switchPage(adminPage(location.pathname) ?? 'order')
+})
 $('#rows').onclick = (e) => {
   const b = e.target instanceof Element && e.target.closest('button')
   if (!b) return
   const id = Number(b.dataset.id)
   if (b.dataset.applicants) {
-    switchPage('application')
+    navigate('application')
     jobFilter.value = b.dataset.applicants
     render()
     return
@@ -448,14 +513,16 @@ load().catch((err) => {
 
 $('#erpCheck').onclick = async () => {
   const b = $('#erpCheck')
+  const label = $('#erpCheck span')
+  closeSidebar()
   b.disabled = true
-  b.textContent = 'Đang kiểm tra…'
+  label.textContent = 'Đang kiểm tra…'
   try {
     notice((await api<{ message: string }>('erp-check', {})).message)
   } catch (err) {
     notice(errorText(err))
   } finally {
     b.disabled = false
-    b.textContent = 'Kiểm tra ERP'
+    label.textContent = 'Kiểm tra ERP'
   }
 }
