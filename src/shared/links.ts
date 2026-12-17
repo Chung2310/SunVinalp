@@ -1,7 +1,10 @@
 import type { Catalog, Product } from './models'
+declare const __IMAGE_VERSIONS__: Record<string, string>
+const versions = typeof __IMAGE_VERSIONS__ === 'undefined' ? {} : __IMAGE_VERSIONS__
 export function imagePath(path: string) {
   if (path.startsWith('https://res.cloudinary.com/')) return path
-  return '/' + path.replace(/^\/+/, '')
+  const url = '/' + path.replace(/^\/+/, '')
+  return versions[url] ? url + '?v=' + versions[url] : url
 }
 export const groups = [
   'Tất cả',

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 const url='http://127.0.0.1:'+process.env.PORT
 const request=(path,options={})=>fetch(url+path,{redirect:'manual',...options})
 assert.equal((await request('/healthz')).status,200)
@@ -6,6 +7,18 @@ assert.equal((await request('/api/admin/data')).status,401)
 assert.equal((await request('/.env')).status,404)
 assert.equal((await request('/index.html?sp=0')).status,301)
 assert.match(await (await request('/')).text(),/Sun Vina/)
+const listing = await (await request('/san-pham')).text()
+const card = listing.match(/<a href="(\/san-pham\/[^"]+)"><img src="(\/assets\/\d+\.jpg\?v=[a-f0-9]{12})"/)
+assert.ok(card, 'Expected a versioned product thumbnail')
+const detail = await (await request(card[1])).text()
+const large = detail.match(/src="(\/assets\/full\d+\.jpg\?v=[a-f0-9]{12})"/)
+assert.ok(large, 'Expected a versioned full-size product image')
+for (const src of [card[2], large[1]]) {
+  const image = await request(src)
+  assert.equal(image.status, 200)
+  const digest = createHash('sha256').update(new Uint8Array(await image.arrayBuffer())).digest('hex')
+  assert.equal(new URL(src, url).searchParams.get('v'), digest.slice(0, 12))
+}
 const cart=await request('/gio-hang')
 assert.equal(cart.status,200)
 assert.match(cart.headers.get('x-robots-tag'),/noindex/)
