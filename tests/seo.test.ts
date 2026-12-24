@@ -6,15 +6,17 @@ import { articlePaths } from '../src/shared/articles'
 import seed from '../src/server/db/products.json'
 test('Danh mục chăm sóc gộp đúng nhóm và giữ nguyên bộ lọc con', () => {
   const members = (path: string) =>
-    [1, 2, 3, 4, 5].filter((group) => matchesCategory(groupPaths.indexOf(path), group))
-  assert.deepEqual(members('/danh-muc/cham-soc-nha-cua'), [1, 2])
+    [1, 2, 3, 4, 5, 6, 7].filter((group) => matchesCategory(groupPaths.indexOf(path), group))
+  assert.deepEqual(members('/danh-muc/cham-soc-nha-cua'), [1, 2, 6, 7])
+  assert.deepEqual(members('/danh-muc/chat-tay-rua'), [6])
+  assert.deepEqual(members('/danh-muc/nuoc-lau-kinh'), [7])
   assert.deepEqual(members('/danh-muc/cham-soc-quan-ao'), [3, 4])
   assert.deepEqual(members('/danh-muc/nuoc-hoa'), [5])
-  assert.deepEqual(members('/san-pham'), [1, 2, 3, 4, 5])
+  assert.deepEqual(members('/san-pham'), [1, 2, 3, 4, 5, 6, 7])
 })
 test('URL tiếng Việt, dung tích và tên trùng', () => {
   assert.equal(slug('Nước giặt đậm đặc 3,8 lít'), 'nuoc-giat-dam-dac-3-8-lit')
-  const paths = seed.map((p, id) => productPath({ ...p, id, active: true, image: '', large: '' }))
+  const paths = seed.map((p, index) => productPath({ ...p, id: p.id ?? index, active: true, image: '', large: '' }))
   const all = [...paths, ...groupPaths, ...articlePaths]
   assert.equal(new Set(all).size, all.length)
   assert.ok(all.every((url) => /^\/[a-z0-9/-]+$/.test(url)))

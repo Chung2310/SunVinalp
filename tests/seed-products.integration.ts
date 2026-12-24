@@ -18,13 +18,28 @@ test('Nạp lại danh mục chỉ bổ sung ID thiếu và giữ thay đổi c�
     await products.createIndex({ sku: 1 }, { unique: true })
     assert.deepEqual(await seedProducts(db), { inserted: total, skipped: 0 })
     assert.equal(await products.countDocuments(), total)
+    // Recreate one original listing and one with a price edited by an admin.
+    for (const id of [1, 6]) {
+      await products.updateOne(
+        { _id: id },
+        {
+          $set: { name: seed[id].previousName },
+          $unset: { code: '', weight: '', price: '' },
+        },
+      )
+    }
+    await products.updateOne({ _id: 6 }, { $set: { price: 12345 } })
     assert.deepEqual(await seedProducts(db), { inserted: 0, skipped: total })
+    assert.equal((await products.findOne({ _id: 1 }))?.price, 315000)
+    assert.equal((await products.findOne({ _id: 6 }))?.price, 12345)
     const custom = { active: false, price: 12345, image: 'uploads/custom.jpg' }
     await products.updateOne({ _id: 0 }, { $set: custom })
     const edited = await products.findOne({ _id: 0 })
     const missing = await products.findOneAndDelete({ _id: 10 })
     assert.ok(missing)
-    await products.insertOne({ _id: total, ...custom })
+    const maxId = Math.max(...seed.map((p, index) => p.id ?? index))
+    assert.equal((await counters.findOne({ _id: 'products' }))?.value, maxId)
+    await products.insertOne({ _id: maxId + 1, ...custom })
     await counters.updateOne({ _id: 'products' }, { $set: { value: total + 10 } })
     const results = await Promise.all([seedProducts(db), seedProducts(db)])
     assert.equal(results[0].inserted + results[1].inserted, 1)

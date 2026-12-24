@@ -2,6 +2,7 @@ import { catalog, nextId } from '../db/mongo'
 import { savePhoto } from '../integrations/cloudinary'
 import type { Product, Input, Catalog } from '../../shared/models'
 import { join } from 'node:path'
+import { groups } from '../../shared/links'
 import { env } from '../config/env'
 const dir = env.dir
 export async function products(): Promise<Product[]> {
@@ -40,7 +41,7 @@ export async function product(d: Input) {
     // The admin form has no size fields, so keep the sizes a product already has.
     ...(old.options ? { options: old.options } : {}),
   }
-  if (!p.name || !p.sku || ![1, 2, 3, 4, 5].includes(p.group) || p.price === 0) return
+  if (!p.name || !p.sku || !Number.isInteger(p.group) || p.group < 1 || p.group >= groups.length || p.price === 0) return
   if (p.sku !== old.sku && (await catalog.findOne({ sku: p.sku }))) return
   if (d.photo) {
     const image = await savePhoto(d.photo, 'products')

@@ -468,6 +468,16 @@ h3 {
   width: 100%;
   display: block;
 }
+.image-caption {
+  display: block;
+  margin: 6px 0 8px;
+  text-align: center;
+  color: #52665f;
+  font-size: 13px;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.4;
+}
 .card a,
 .card button {
   text-align: left;

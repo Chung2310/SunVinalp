@@ -13,10 +13,12 @@ export const groups = [
   'Giặt & giặt xả',
   'Nước xả vải',
   'Nước hoa',
+  'Chất tẩy rửa',
+  'Nước lau kính',
 ]
 // These collections are storefront filters, not categories assigned by admins.
 export const collections = [
-  { name: 'Chăm sóc nhà cửa', path: '/danh-muc/cham-soc-nha-cua', members: [1, 2] },
+  { name: 'Chăm sóc nhà cửa', path: '/danh-muc/cham-soc-nha-cua', members: [1, 2, 6, 7] },
   { name: 'Chăm sóc quần áo', path: '/danh-muc/cham-soc-quan-ao', members: [3, 4] },
 ]
 export const categoryNames = [...groups, ...collections.map((c) => c.name)]
@@ -27,6 +29,8 @@ export const groupPaths = [
   '/danh-muc/nuoc-giat-xa',
   '/danh-muc/nuoc-xa-vai',
   '/danh-muc/nuoc-hoa',
+  '/danh-muc/chat-tay-rua',
+  '/danh-muc/nuoc-lau-kinh',
   ...collections.map((c) => c.path),
 ]
 export const matchesCategory = (category: number, group: number) =>
@@ -66,8 +70,12 @@ const cardPrice = (p: Product) => {
     ? (prices.length > 1 ? 'Từ ' : '') + money(Math.min(...prices))
     : money(p.price)
 }
+export const imageCaption = (p: Product) =>
+  /^assets\/tery-(mock|icheck)-\d+\.jpg$/.test(p.image)
+    ? '<small class="image-caption">Hình ảnh mô tả</small>'
+    : ''
 export const productCard = (p: Product) =>
-  `<article class="card"><a href="${productPath(p)}"><img src="${escapeHTML(imagePath(p.image))}" alt="${escapeHTML(p.name)}" loading="lazy" width="300" height="300">${escapeHTML(p.name)}</a><div class="line"><span class="price">${cardPrice(p)}</span><button class="add" data-add="${p.id}" aria-label="Thêm vào giỏ"><i data-lucide="shopping-bag"></i></button></div></article>`
+  `<article class="card"><a href="${productPath(p)}"><img src="${escapeHTML(imagePath(p.image))}" alt="${escapeHTML(p.name)}" loading="lazy" width="300" height="300">${imageCaption(p)}${escapeHTML(p.name)}</a><div class="line"><span class="price">${cardPrice(p)}</span><button class="add" data-add="${p.id}" aria-label="Thêm vào giỏ"><i data-lucide="shopping-bag"></i></button></div></article>`
 export const categoryLinks = (current = -1) =>
   [0, ...collections.map((_, i) => groups.length + i), ...groups.slice(1).map((_, i) => i + 1)]
     .map(

@@ -8,12 +8,16 @@
     "net": "9,09 kg"
   },
   {
-    "name": "Nước giặt sinh học Tery thanh mát 10 lít",
+    "name": "Nước giặt xả Xanh mát dịu 9,09 kg",
     "url": "https://wwwshavina.com/wp-content/uploads/2019/07/Giat-thanh-mat-9.09kg-300x300.jpg",
     "source": "https://wwwshavina.com/san-pham/nuoc-giat-tery-mau-xanh-trong-luong-3-5kg/",
     "group": 3,
     "sku": "893852383222",
-    "net": "9,09 kg"
+    "net": "9,09 kg",
+    "code": 304,
+    "weight": "9,09 kg",
+    "price": 315000,
+    "previousName": "Nước giặt sinh học Tery thanh mát 10 lít"
   },
   {
     "name": "Nước giặt sinh học Tery thảo mộc 10 lít",
@@ -32,7 +36,7 @@
     "net": "9,09 kg"
   },
   {
-    "name": "Nước giặt xả sinh học Tery hoa hồng 2 lít",
+    "name": "Nước giặt xả 1800 g",
     "url": "https://wwwshavina.com/wp-content/uploads/2019/07/Giat-hoa-hong-1800gr-300x300.jpg",
     "source": "https://wwwshavina.com/san-pham/nuoc-giat-xa-sinh-hoc-tery-huong-thom-tu-nhien-hoa-hong-2-lit/",
     "group": 3,
@@ -40,7 +44,8 @@
     "price": 104000,
     "weight": "1.800 g",
     "sku": "8938521383482",
-    "net": "1800 g"
+    "net": "1800 g",
+    "previousName": "Nước giặt xả sinh học Tery hoa hồng 2 lít"
   },
   {
     "name": "Nước giặt xả sinh học Tery hoa hồng 3,8 lít",
@@ -51,12 +56,16 @@
     "net": "3200 g"
   },
   {
-    "name": "Nước giặt xả sinh học Tery thanh mát 3,8 lít",
+    "name": "Nước giặt xả Xanh mát dịu 3200 g",
     "url": "https://wwwshavina.com/wp-content/uploads/2019/07/Giat-thanh-mat-3200gr-300x300.jpg",
     "source": "https://wwwshavina.com/san-pham/nuoc-giat-tery-mau-xanh-trong-luong-3-5kg-2/",
     "group": 3,
     "sku": "893852383239",
-    "net": "3200 g"
+    "net": "3200 g",
+    "code": 303,
+    "weight": "3.200 g",
+    "price": 168000,
+    "previousName": "Nước giặt xả sinh học Tery thanh mát 3,8 lít"
   },
   {
     "name": "Nước giặt xả sinh học Tery thảo mộc 3,8 lít",
@@ -178,12 +187,16 @@
     "net": "1600 g"
   },
   {
-    "name": "Nước rửa chén bát sinh học Tery hương chanh 800 ml",
+    "name": "Nước rửa chén SS chanh 800 g",
     "url": "https://wwwshavina.com/wp-content/uploads/2022/03/z3241244316730_a27b3ca70021a63a419ae974dc14105c-300x300.jpg",
     "source": "https://wwwshavina.com/san-pham/nuoc-rua-chen-bat-sinh-hoc-tery-huong-thom-tu-nhien-huong-chanh-800ml/",
     "group": 1,
     "sku": "893852383833",
-    "net": "800 g"
+    "net": "800 g",
+    "code": 103,
+    "weight": "800 g",
+    "price": 37000,
+    "previousName": "Nước rửa chén bát sinh học Tery hương chanh 800 ml"
   },
   {
     "name": "Nước rửa chén bát sinh học Tery hương quế 10 lít",
@@ -405,5 +418,221 @@
         "price": 398000
       }
     ]
+  },
+  {
+    "id": 44,
+    "code": 105,
+    "name": "Nước rửa chén Sinh học 3600 g",
+    "net": "3600 g",
+    "weight": "3.600 g",
+    "price": 100000,
+    "group": 1,
+    "sku": "TERY-105",
+    "image": "assets/tery-mock-105.jpg",
+    "large": "assets/tery-mock-105.jpg"
+  },
+  {
+    "id": 45,
+    "code": 207,
+    "name": "Nước lau sàn Chanh sả 960 g",
+    "net": "960 g",
+    "weight": "960 g",
+    "price": 37000,
+    "group": 2,
+    "sku": "TERY-207",
+    "image": "assets/tery-mock-207.jpg",
+    "large": "assets/tery-mock-207.jpg"
+  },
+  {
+    "id": 46,
+    "code": 208,
+    "name": "Nước lau sàn Chanh sả 3600 g",
+    "net": "3600 g",
+    "weight": "3.600 g",
+    "price": 94000,
+    "group": 2,
+    "sku": "TERY-208",
+    "image": "assets/tery-mock-208.jpg",
+    "large": "assets/tery-mock-208.jpg"
+  },
+  {
+    "id": 47,
+    "code": 209,
+    "name": "Nước lau sàn Chanh sả 9,5 kg",
+    "net": "9,5 kg",
+    "weight": "9,5 kg",
+    "price": 178000,
+    "group": 2,
+    "sku": "TERY-209",
+    "image": "assets/tery-mock-209.jpg",
+    "large": "assets/tery-mock-209.jpg"
+  },
+  {
+    "id": 48,
+    "code": 210,
+    "name": "Nước lau sàn Quế 5 kg",
+    "net": "5 kg",
+    "weight": "5 kg",
+    "price": 125000,
+    "group": 2,
+    "sku": "TERY-210",
+    "image": "assets/tery-mock-210.jpg",
+    "large": "assets/tery-mock-210.jpg"
+  },
+  {
+    "id": 49,
+    "code": 401,
+    "name": "Nước tẩy bồn cầu 600 g",
+    "net": "600 g",
+    "weight": "600 g",
+    "price": 37000,
+    "group": 6,
+    "sku": "TERY-401",
+    "image": "assets/tery-mock-401.jpg",
+    "large": "assets/tery-mock-401.jpg"
+  },
+  {
+    "id": 50,
+    "code": 402,
+    "name": "Nước tẩy rửa phòng tắm 3600 g",
+    "net": "3600 g",
+    "weight": "3.600 g",
+    "price": 114000,
+    "group": 6,
+    "sku": "TERY-402",
+    "image": "assets/tery-mock-402.jpg",
+    "large": "assets/tery-mock-402.jpg"
+  },
+  {
+    "id": 51,
+    "code": 403,
+    "name": "Nước tẩy trắng Javel 10 kg",
+    "net": "10 kg",
+    "weight": "10 kg",
+    "price": 160000,
+    "group": 6,
+    "sku": "TERY-403",
+    "image": "assets/tery-mock-403.jpg",
+    "large": "assets/tery-mock-403.jpg"
+  },
+  {
+    "id": 52,
+    "code": 404,
+    "name": "Nước tẩy bồn cầu 5 kg",
+    "net": "5 kg",
+    "weight": "5 kg",
+    "price": null,
+    "group": 6,
+    "sku": "TERY-404",
+    "image": "assets/tery-mock-404.jpg",
+    "large": "assets/tery-mock-404.jpg"
+  },
+  {
+    "id": 53,
+    "code": 501,
+    "name": "Nước lau kính 10 kg",
+    "net": "10 kg",
+    "weight": "10 kg",
+    "price": 160000,
+    "group": 7,
+    "sku": "TERY-501",
+    "image": "assets/tery-icheck-501.jpg",
+    "large": "assets/tery-icheck-501.jpg"
+  },
+  {
+    "id": 54,
+    "code": 502,
+    "name": "Nước lau kính 5 kg",
+    "net": "5 kg",
+    "weight": "5 kg",
+    "price": 90000,
+    "group": 7,
+    "sku": "TERY-502",
+    "image": "assets/tery-mock-502.jpg",
+    "large": "assets/tery-mock-502.jpg"
+  },
+  {
+    "id": 55,
+    "code": 503,
+    "name": "Nước lau kính 500 g",
+    "net": "500 g",
+    "weight": "500 g",
+    "price": 35000,
+    "group": 7,
+    "sku": "TERY-503",
+    "image": "assets/tery-mock-503.jpg",
+    "large": "assets/tery-mock-503.jpg"
+  },
+  {
+    "id": 56,
+    "code": 102,
+    "name": "Nước rửa chén Chanh 3X 10 kg",
+    "net": "10 kg",
+    "weight": "10 kg",
+    "price": 182000,
+    "group": 1,
+    "sku": "TERY-102",
+    "image": "assets/tery-mock-102.jpg",
+    "large": "assets/tery-mock-102.jpg"
+  },
+  {
+    "id": 57,
+    "code": 106,
+    "name": "Nước rửa chén Sinh học 10 kg",
+    "net": "10 kg",
+    "weight": "10 kg",
+    "price": 182000,
+    "group": 1,
+    "sku": "TERY-106",
+    "image": "assets/tery-mock-106.jpg",
+    "large": "assets/tery-mock-106.jpg"
+  },
+  {
+    "id": 58,
+    "code": 301,
+    "name": "Nước giặt tím Hương nước hoa 3200 g",
+    "net": "3200 g",
+    "weight": "3.200 g",
+    "price": 168000,
+    "group": 3,
+    "sku": "TERY-301",
+    "image": "assets/tery-mock-301.jpg",
+    "large": "assets/tery-mock-301.jpg"
+  },
+  {
+    "id": 59,
+    "code": 302,
+    "name": "Nước giặt tím Hương nước hoa 9,09 kg",
+    "net": "9,09 kg",
+    "weight": "9,09 kg",
+    "price": 315000,
+    "group": 3,
+    "sku": "TERY-302",
+    "image": "assets/tery-mock-302.jpg",
+    "large": "assets/tery-mock-302.jpg"
+  },
+  {
+    "id": 60,
+    "code": 305,
+    "name": "Nước giặt Hương cá ngựa 3200 g",
+    "net": "3200 g",
+    "weight": "3.200 g",
+    "price": 168000,
+    "group": 3,
+    "sku": "TERY-305",
+    "image": "assets/tery-mock-305.jpg",
+    "large": "assets/tery-mock-305.jpg"
+  },
+  {
+    "id": 61,
+    "code": 306,
+    "name": "Nước giặt Hương cá ngựa 9,09 kg",
+    "net": "9,09 kg",
+    "weight": "9,09 kg",
+    "price": 315000,
+    "group": 3,
+    "sku": "TERY-306",
+    "image": "assets/tery-mock-306.jpg",
+    "large": "assets/tery-mock-306.jpg"
   }
 ]
