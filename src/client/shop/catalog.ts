@@ -8,6 +8,34 @@ dialog.onclick = (e) => {
 $('#menu').onclick = () => $('nav').classList.toggle('open')
 $('.drop>button').onclick = () => ($('#categories').hidden = !$('#categories').hidden)
 export const home = !!$('.hero')
+function enableZoom(view: HTMLElement) {
+  const zoom = $('.price-zoom')
+  zoom.onclick = () => {
+    zoom.textContent = view.classList.toggle('zoomed') ? 'Thu nhỏ' : 'Phóng to'
+    view.scrollTo(0, 0)
+  }
+}
+document.querySelectorAll<HTMLAnchorElement>('.tery-profile a[href$=".jpg"]').forEach((link) => {
+  link.setAttribute('aria-haspopup', 'dialog')
+  link.addEventListener('click', (event) => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    const title = link.innerText.replace(/\s+/g, ' ').replace(/Xem bản gốc\s*$/, '').trim()
+    dialog.setAttribute('aria-labelledby', 'profile-title')
+    dialog.addEventListener('close', () => dialog.removeAttribute('aria-labelledby'), { once: true })
+    modal(`<section class="profile-viewer">
+      <h2 id="profile-title"></h2>
+      <button class="price-zoom">Phóng to</button>
+      <div class="price-view" tabindex="0"><img alt=""></div>
+    </section>`)
+    $('#profile-title').textContent = title
+    const view = $('.price-view')
+    const image = view.querySelector('img')!
+    image.alt = title
+    image.src = link.href
+    enableZoom(view)
+  })
+})
 $('.rates button')?.addEventListener('click', () => {
   modal(`<section class="price-list" aria-label="Bảng giá Sun Vina">
     <h2>Bảng giá Sun Vina</h2>
@@ -29,11 +57,7 @@ $('.rates button')?.addEventListener('click', () => {
       view.scrollTo(0, 0)
     }
   })
-  const zoom = $('.price-zoom')
-  zoom.onclick = () => {
-    zoom.textContent = view.classList.toggle('zoomed') ? 'Thu nhỏ' : 'Phóng to'
-    view.scrollTo(0, 0)
-  }
+  enableZoom(view)
 })
 const category = Math.max(0, groupPaths.indexOf(location.pathname)),
   query = new URLSearchParams(location.search).get('q') || ''

@@ -401,6 +401,172 @@ h2:after {
   .story .spotlight-actions { font-size: 14px; }
   .story .cta { padding: 11px 15px; gap: 8px; }
 }
+.profile-viewer {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto minmax(0, 1fr);
+  max-height: 90dvh;
+  align-items: center;
+}
+dialog:has(.profile-viewer) {
+  width: min(800px, 96vw);
+  padding: 0;
+}
+.profile-viewer h2 {
+  margin: 0;
+  padding: 14px 10px 14px 16px;
+  font-size: clamp(14px, 2vw, 18px);
+  text-align: left;
+  text-transform: none;
+}
+.profile-viewer h2::after { display: none; }
+.profile-viewer .price-zoom {
+  background: var(--light);
+  color: var(--deep);
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 20px;
+  padding: 10px 12px;
+  margin: 10px 62px 10px 0;
+}
+.profile-viewer .price-view {
+  grid-column: 1 / -1;
+  align-self: stretch;
+  min-width: 0;
+  min-height: 0;
+  max-height: none;
+  border-top: 1px solid #dce8df;
+}
+.tery-profile {
+  color: #465446;
+  border-bottom: 1px solid #dce8df;
+}
+.tery-intro {
+  display: grid;
+  grid-template-columns: 52% 48%;
+  align-items: center;
+  border-radius: 20px;
+  background: linear-gradient(90deg, var(--light) 48%, transparent 74%),
+    url('/assets/tery-home.webp') 80% center / cover;
+}
+.tery-intro > div { padding: clamp(24px, 4vw, 58px) 0 clamp(24px, 4vw, 58px) 9%; }
+.tery-intro img { width: 100%; margin-top: 12%; }
+.tery-intro h2, .tery-profile h3 {
+  text-align: left;
+  text-transform: none;
+  color: #263c29;
+  line-height: 1.3;
+  font-weight: 600;
+  text-wrap: balance;
+  margin: 0;
+}
+.tery-intro h2 { font-size: clamp(27px, 3vw, 42px); }
+.tery-intro h2::after { display: none; }
+.tery-intro p { line-height: 1.75; margin: 14px 0; }
+.tery-intro .cta { margin-top: 10px; }
+.tery-profile h3 { font-size: clamp(23px, 2vw, 32px); }
+.quality-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 48px;
+}
+.quality-heading a, .doc-open {
+  color: var(--green);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.quality-heading a { padding: 8px 0; }
+.quality-heading a:hover, .profile-docs a:hover .doc-open { text-decoration: underline; text-underline-offset: 4px; }
+.quality-list, .profile-docs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin: 24px 0 0;
+}
+.quality-list {
+  list-style: none;
+  padding: 0 0 40px;
+  border-bottom: 1px solid #dce8df;
+  margin-bottom: 40px;
+  gap: 5%;
+}
+.quality-list svg {
+  display: block;
+  width: 32px;
+  height: 32px;
+  margin-bottom: 12px;
+  color: var(--green);
+}
+.quality-list strong {
+  display: block;
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--deep);
+  margin-bottom: 6px;
+}
+.profile-docs a {
+  text-wrap: balance;
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 1.5vw, 24px);
+  padding: clamp(14px, 1.5vw, 24px);
+  border-radius: 14px;
+  background: var(--light);
+  color: var(--deep);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.profile-docs a:hover { background: #eef2dd; }
+.profile-docs img {
+  width: 30%;
+  max-width: 116px;
+  aspect-ratio: 1190 / 1684;
+  box-shadow: 0 4px 14px #36451120;
+}
+.profile-docs small {
+  display: block;
+  color: #465446;
+  font-size: 13px;
+  font-weight: 400;
+  margin-bottom: 6px;
+}
+.doc-open { margin-top: 14px; }
+@media (max-width: 1000px) {
+  .profile-docs { grid-template-columns: 1fr; gap: 12px; }
+  .profile-docs img { max-width: 80px; }
+  .tery-intro { grid-template-columns: 58% 42%; }
+}
+@media (max-width: 760px) {
+  .tery-intro {
+    grid-template-columns: 1fr;
+    background: linear-gradient(transparent 40%, var(--light) 96%) center top / 100% 52vw no-repeat,
+      url('/assets/tery-home.webp') center top / auto 52vw no-repeat var(--light);
+  }
+  .tery-intro img { grid-row: 1; width: 88%; margin: 2% auto 0; }
+  .tery-intro > div { padding: 12px 40px 28px 6%; }
+  .tery-intro .cta { padding: 12px 14px; gap: 8px; font-size: 14px; }
+  /* Keep the floating contact buttons clear of the text. */
+  .quality-heading, .quality-list li, .tery-profile > h3, .tery-profile > p { padding-right: 32px; }
+  .profile-docs a { padding-right: 38px; }
+  .quality-heading { margin-top: 32px; }
+  .quality-list {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    margin: 16px 0 28px;
+    padding-bottom: 28px;
+  }
+  .quality-list li { position: relative; padding-left: 44px; }
+  .quality-list svg { position: absolute; left: 0; top: 2px; width: 28px; height: 28px; }
+}
 .records,
 .documents,
 .single {
