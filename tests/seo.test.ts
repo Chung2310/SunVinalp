@@ -16,7 +16,9 @@ test('Danh mục chăm sóc gộp đúng nhóm và giữ nguyên bộ lọc con'
 })
 test('URL tiếng Việt, dung tích và tên trùng', () => {
   assert.equal(slug('Nước giặt đậm đặc 3,8 lít'), 'nuoc-giat-dam-dac-3-8-lit')
-  const paths = seed.map((p, index) => productPath({ ...p, id: p.id ?? index, active: true, image: '', large: '' }))
+  assert.equal(new Set(seed.map((p) => p.id)).size, seed.length)
+  assert.equal(new Set(seed.map((p) => p.sku)).size, seed.length)
+  const paths = seed.map((p) => productPath({ ...p, active: true, image: '', large: '' }))
   const all = [...paths, ...groupPaths, ...articlePaths]
   assert.equal(new Set(all).size, all.length)
   assert.ok(all.every((url) => /^\/[a-z0-9/-]+$/.test(url)))

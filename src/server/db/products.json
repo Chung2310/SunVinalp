@@ -1,5 +1,6 @@
 [
   {
+    "id": 0,
     "name": "Nước giặt sinh học Tery hoa hồng 10 lít",
     "url": "https://wwwshavina.com/wp-content/uploads/2019/07/Giat-hoa-hong-9.09kg-300x300.jpg",
     "source": "https://wwwshavina.com/san-pham/nuoc-giat-sinh-hoc-tery-huong-thom-tu-nhien-hoa-hong-10-lit/",
@@ -8,6 +9,7 @@
     "net": "9,09 kg"
   },
   {
+    "id": 1,
     "name": "Nước giặt xả Xanh mát dịu 9,09 kg",
     "url": "https://wwwshavina.com/wp-content/uploads/2019/07/Giat-thanh-mat-9.09kg-300x300.jpg",
     "source": "https://wwwshavina.com/san-pham/nuoc-giat-tery-mau-xanh-trong-luong-3-5kg/",
@@ -20,6 +22,7 @@
     "previousName": "Nước giặt sinh học Tery thanh mát 10 lít"
   },
   {
+    "id": 2,
     "name": "Nước giặt sinh học Tery thảo mộc 10 lít",
     "url": "https://wwwshavina.com/wp-content/uploads/2019/07/Giat-thao-moc-9.09-kg-300x300.jpg",
     "source": "https://wwwshavina.com/san-pham/nuoc-giat-sinh-hoc-huong-thom-tu-nhien-thao-moc-10-lit/",
@@ -28,6 +31,7 @@
     "net": "9,09 kg"
   },
   {
+    "id": 3,
     "name": "Nước giặt sinh học Tery thiên nhiên 10 lít",
     "url": "https://wwwshavina.com/wp-content/uploads/2019/07/Giat-thien-nhien-9.09kg-300x300.jpg",
     "source": "https://wwwshavina.com/san-pham/nuoc-giat-tery-cam-trong-luong-10-kg/",
@@ -36,6 +40,7 @@
     "net": "9,09 kg"
   },
   {
+    "id": 4,
     "name": "Nước giặt xả 1800 g",
     "url": "https://wwwshavina.com/wp-content/uploads/2019/07/Giat-hoa-hong-1800gr-300x300.jpg",
     "source": "https://wwwshavina.com/san-pham/nuoc-giat-xa-sinh-hoc-tery-huong-thom-tu-nhien-hoa-hong-2-lit/",
@@ -48,6 +53,7 @@
     "previousName": "Nước giặt xả sinh học Tery hoa hồng 2 lít"
   },
   {
+    "id": 5,
     "name": "Nước giặt xả sinh học Tery hoa hồng 3,8 lít",
     "url": "https://wwwshavina.com/wp-content/uploads/2019/07/Giat-hoa-hong-3200gr-300x300.jpg",
     "source": "https://wwwshavina.com/san-pham/nuoc-giat-xa-sinh-hoc-tery-huong-thom-tu-nhien-hoa-hong-38-lit/",
@@ -56,6 +62,7 @@
     "net": "3200 g"
   },
   {
+    "id": 6,
     "name": "Nước giặt xả Xanh mát dịu 3200 g",
     "url": "https://wwwshavina.com/wp-content/uploads/2019/07/Giat-thanh-mat-3200gr-300x300.jpg",
     "source": "https://wwwshavina.com/san-pham/nuoc-giat-tery-mau-xanh-trong-luong-3-5kg-2/",
@@ -68,6 +75,7 @@
     "previousName": "Nước giặt xả sinh học Tery thanh mát 3,8 lít"
   },
   {
+    "id": 7,
     "name": "Nước giặt xả sinh học Tery thảo mộc 3,8 lít",
     "url": "https://wwwshavina.com/wp-content/uploads/2019/07/Giat-thao-moc-3200gr-300x300.jpg",
     "source": "https://wwwshavina.com/san-pham/nuoc-giat-xa-sinh-hoc-huong-thom-tu-nhien-thao-moc-38-lit/",
@@ -76,6 +84,7 @@
     "net": "3200 g"
   },
   {
+    "id": 8,
     "name": "Nước giặt xả sinh học Tery thiên nhiên 3,8 lít",
     "url": "https://wwwshavina.com/wp-content/uploads/2019/07/Giat-thien-nhien-3200gr-300x300.jpg",
     "source": "https://wwwshavina.com/san-pham/nuoc-giat-tery-tim-trong-luong-3-5-kg/",
@@ -84,6 +93,7 @@
     "net": "3200 g"
   },
   {
+    "id": 9,
     "name": "Nước lau sàn sinh học Tery hoa hạ 1 lít",
     "url": "https://wwwshavina.com/wp-content/uploads/2019/07/San-hoa-ha-960gr-300x300.jpg",
     "source": "https://wwwshavina.com/san-pham/nuoc-lau-san-sinh-hoc-tery-huong-thom-tu-nhien-hoa-ha-1-lit/",
@@ -92,14 +102,7 @@
     "net": "960 g"
   },
   {
-    "name": "Nước lau sàn sinh học Tery hoa hạ 10 lít (xanh)",
-    "url": "https://wwwshavina.com/wp-content/uploads/2019/07/San-hoa-ha-9500gr-300x300.jpg",
-    "source": "https://wwwshavina.com/san-pham/nuoc-lau-san-tery-huong-hoa-ha-xanh-10kg/",
-    "group": 2,
-    "sku": "893852383659",
-    "net": "9500 g"
-  },
-  {
+    "id": 11,
     "name": "Nước lau sàn sinh học Tery hoa hạ 10 lít",
     "url": "https://wwwshavina.com/wp-content/uploads/2019/07/San-hoa-ha-9500gr-300x300.jpg",
     "source": "https://wwwshavina.com/san-pham/nuoc-lau-san-sinh-hoc-tery-huong-thom-tu-nhien-hoa-ha-10-lit/",
@@ -108,6 +111,7 @@
     "net": "9500 g"
   },
   {
+    "id": 12,
     "name": "Nước lau sàn sinh học Tery hoa hạ 3,8 lít (xanh)",
     "url": "https://wwwshavina.com/wp-content/uploads/2019/07/San-hoa-ha-3600gr-300x300.jpg",
     "source": "https://wwwshavina.com/san-pham/nuoc-lau-san-tery-huong-hoa-ha-xanh-3-8kg/",
@@ -116,6 +120,7 @@
     "net": "3600 g"
   },
   {
+    "id": 13,
     "name": "Nước lau sàn sinh học Tery hoa hạ 3,8 lít",
     "url": "https://wwwshavina.com/wp-content/uploads/2019/07/San-hoa-ha-3600gr-300x300.jpg",
     "source": "https://wwwshavina.com/san-pham/nuoc-lau-san-sinh-hoc-tery-huong-thom-tu-nhien-hoa-ha-38-lit/",
@@ -124,6 +129,7 @@
     "net": "3600 g"
   },
   {
+    "id": 14,
     "name": "Nước lau sàn sinh học Tery hương lily 1 lít",
     "url": "https://wwwshavina.com/wp-content/uploads/2019/07/San-lily-960gr-300x300.jpg",
     "source": "https://wwwshavina.com/san-pham/nuoc-lau-san-sinh-hoc-tery-huong-thom-tu-nhien-huong-lily-1-lit/",
@@ -135,6 +141,7 @@
     "net": "960 g"
   },
   {
+    "id": 15,
     "name": "Nước lau sàn sinh học Tery hương quế 1 lít",
     "url": "https://wwwshavina.com/wp-content/uploads/2019/07/San-que-960gr-300x300.jpg",
     "source": "https://wwwshavina.com/san-pham/nuoc-lau-san-sinh-hoc-tery-huong-thom-tu-nhien-huong-que-1-lit/",
@@ -146,6 +153,7 @@
     "net": "960 g"
   },
   {
+    "id": 16,
     "name": "Nước lau sàn sinh học Tery hương quế 10 lít",
     "url": "https://wwwshavina.com/wp-content/uploads/2019/07/San-que-9500gr-300x300.jpg",
     "source": "https://wwwshavina.com/san-pham/nuoc-lau-san-sinh-hoc-tery-huong-thom-tu-nhien-huong-que-10-lit/",
@@ -157,6 +165,7 @@
     "net": "9500 g"
   },
   {
+    "id": 17,
     "name": "Nước lau sàn sinh học Tery hương quế 3,8 lít",
     "url": "https://wwwshavina.com/wp-content/uploads/2019/07/San-que-3600gr-300x300.jpg",
     "source": "https://wwwshavina.com/san-pham/nuoc-lau-san-sinh-hoc-tery-huong-thom-tu-nhien-huong-que-38-lit/",
@@ -168,6 +177,7 @@
     "net": "3600 g"
   },
   {
+    "id": 18,
     "name": "Nước rửa chén bát sinh học Tery hương chanh 10 lít",
     "url": "https://wwwshavina.com/wp-content/uploads/2019/07/Rua-chen-chanh-9500gr-300x300.jpg",
     "source": "https://wwwshavina.com/san-pham/nuoc-rua-chen-bat-5x-tery-xanh-10kg/",
@@ -176,6 +186,7 @@
     "net": "9500 g"
   },
   {
+    "id": 19,
     "name": "Nước rửa chén bát sinh học Tery hương chanh 2 lít",
     "url": "https://wwwshavina.com/wp-content/uploads/2019/07/Rua-chen-chanh-1600gr-300x300.jpg",
     "source": "https://wwwshavina.com/san-pham/nuoc-rua-chen-bat-5x-tery-xanh-3-8kg/",
@@ -187,6 +198,7 @@
     "net": "1600 g"
   },
   {
+    "id": 20,
     "name": "Nước rửa chén SS chanh 800 g",
     "url": "https://wwwshavina.com/wp-content/uploads/2022/03/z3241244316730_a27b3ca70021a63a419ae974dc14105c-300x300.jpg",
     "source": "https://wwwshavina.com/san-pham/nuoc-rua-chen-bat-sinh-hoc-tery-huong-thom-tu-nhien-huong-chanh-800ml/",
@@ -199,6 +211,7 @@
     "previousName": "Nước rửa chén bát sinh học Tery hương chanh 800 ml"
   },
   {
+    "id": 21,
     "name": "Nước rửa chén bát sinh học Tery hương quế 10 lít",
     "url": "https://wwwshavina.com/wp-content/uploads/2019/07/Rua-chen-que-9500gr-300x300.jpg",
     "source": "https://wwwshavina.com/san-pham/nuoc-rua-chen-bat-sinh-hoc-tery-huong-thom-tu-nhien-huong-que-10-lit/",
@@ -207,6 +220,7 @@
     "net": "9500 g"
   },
   {
+    "id": 22,
     "name": "Nước rửa chén bát sinh học Tery hương quế 2 lít",
     "url": "https://wwwshavina.com/wp-content/uploads/2019/07/Rua-chen-que-1600gr-300x300.jpg",
     "source": "https://wwwshavina.com/san-pham/nuoc-rua-chen-bat-sinh-hoc-tery-huong-thom-tu-nhien-huong-que-2-lit/",
@@ -218,6 +232,7 @@
     "net": "1600 g"
   },
   {
+    "id": 23,
     "name": "Nước rửa chén bát sinh học Tery hương quế 800 ml",
     "url": "https://wwwshavina.com/wp-content/uploads/2022/03/z3241244316792_16f1fb159c2af81efa42fdaa20bd68c5-300x300.jpg",
     "source": "https://wwwshavina.com/san-pham/nuoc-rua-chen-bat-sinh-hoc-tery-huong-thom-tu-nhien-huong-que-800-ml/",
@@ -226,6 +241,7 @@
     "net": "800 g"
   },
   {
+    "id": 24,
     "name": "Nước rửa chén bát Tery không mùi 10 lít",
     "url": "https://wwwshavina.com/wp-content/uploads/2019/07/Rua-chen-khong-huong-10-kg-300x300.jpg",
     "source": "https://wwwshavina.com/san-pham/nuoc-rua-chen-bat-tery-10kg/",
@@ -237,6 +253,7 @@
     "net": "10 kg"
   },
   {
+    "id": 25,
     "name": "Nước thơm lau sàn sinh học Tery lily 10 lít",
     "url": "https://wwwshavina.com/wp-content/uploads/2019/07/San-lily-9500gr-300x300.jpg",
     "source": "https://wwwshavina.com/san-pham/nuoc-lau-san-tery-huong-hoa-lily-hong-10kg/",
@@ -248,6 +265,7 @@
     "net": "9500 g"
   },
   {
+    "id": 26,
     "name": "Nước thơm lau sàn sinh học Tery lily 3,8 lít",
     "url": "https://wwwshavina.com/wp-content/uploads/2019/07/San-lily-3600gr-300x300.jpg",
     "source": "https://wwwshavina.com/san-pham/nuoc-lau-san-tery-huong-hoa-lily-hong-3-8kg/",
@@ -259,6 +277,7 @@
     "net": "3600 g"
   },
   {
+    "id": 27,
     "name": "Nước xả làm mềm vải sinh học Tery hoa hồng 10 lít",
     "url": "https://wwwshavina.com/wp-content/uploads/2019/07/Xa-hoa-hong-9.09kg-300x300.jpg",
     "source": "https://wwwshavina.com/san-pham/nuoc-xa-lam-mem-vai-sinh-hoc-tery-huong-thom-tu-nhien-hoa-hong-10-lit/",
@@ -266,6 +285,7 @@
     "sku": "8938521383376"
   },
   {
+    "id": 28,
     "name": "Nước xả làm mềm vải sinh học Tery hoa hồng 2 lít",
     "url": "https://wwwshavina.com/wp-content/uploads/2019/07/Xa-hoa-hong-1800gr-300x300.jpg",
     "source": "https://wwwshavina.com/san-pham/nuoc-xa-lam-mem-vai-sinh-hoc-huong-thom-tu-nhien-hoa-hong-2-lit/",
@@ -273,6 +293,7 @@
     "sku": "8938521383291"
   },
   {
+    "id": 29,
     "name": "Nước xả làm mềm vải sinh học Tery hoa hồng 3,8 lít",
     "url": "https://wwwshavina.com/wp-content/uploads/2019/07/Xa-hoa-hong-3200gr-300x300.jpg",
     "source": "https://wwwshavina.com/san-pham/nuoc-xa-lam-mem-vai-sinh-hoc-tery-huong-thom-tu-nhien-hoa-hong-38-lit/",
@@ -280,6 +301,7 @@
     "sku": "8938521383468"
   },
   {
+    "id": 30,
     "name": "Nước xả làm mềm vải sinh học Tery sớm mai 10 lít",
     "url": "https://wwwshavina.com/wp-content/uploads/2019/07/Xa-som-mai-9.09kg-300x300.jpg",
     "source": "https://wwwshavina.com/san-pham/nuoc-xa-lam-mem-vai-tery-huong-som-mai-10kg/",
@@ -287,6 +309,7 @@
     "sku": "8938521383789"
   },
   {
+    "id": 31,
     "name": "Nước xả làm mềm vải sinh học Tery sớm mai 3,8 lít",
     "url": "https://wwwshavina.com/wp-content/uploads/2019/07/Xa-som-mai-3200gr-300x300.jpg",
     "source": "https://wwwshavina.com/san-pham/nuoc-xa-lam-mem-vai-tery-huong-som-mai-3-5kg/",
@@ -294,6 +317,7 @@
     "sku": "8938521383567"
   },
   {
+    "id": 32,
     "name": "Nước hoa Lapari Freedom EDP",
     "source": "https://lapari.vn/products/nuoc-hoa-nu-lapari-freedom-edp-100ml",
     "group": 5,
@@ -315,6 +339,7 @@
     ]
   },
   {
+    "id": 33,
     "name": "Nước hoa Lapari Shining EDP",
     "source": "https://lapari.vn/products/nuoc-hoa-lapari-shining-edp-100ml",
     "group": 5,
@@ -336,6 +361,7 @@
     ]
   },
   {
+    "id": 34,
     "name": "Nước hoa Lapari Melora EDP",
     "source": "https://lapari.vn/products/nuoc-hoa-nu-lapari-melora-edp-100ml",
     "group": 5,
@@ -357,6 +383,7 @@
     ]
   },
   {
+    "id": 35,
     "name": "Nước hoa Lapari Marina EDP",
     "source": "https://lapari.vn/products/nuoc-hoa-unisex-lapari-marina-edp-15ml-100ml",
     "group": 5,
@@ -378,6 +405,7 @@
     ]
   },
   {
+    "id": 36,
     "name": "Nước hoa Lapari Sweetness EDP",
     "source": "https://lapari.vn/products/nuoc-hoa-nu-lapari-sweetness-edp-100ml",
     "group": 5,
@@ -399,6 +427,7 @@
     ]
   },
   {
+    "id": 37,
     "name": "Nước hoa Lapari Camillia EDP",
     "source": "https://lapari.vn/products/nuoc-hoa-lapari-camilla-edp-15ml-100ml",
     "group": 5,

@@ -18,12 +18,28 @@ test('Nạp lại danh mục chỉ bổ sung ID thiếu và giữ thay đổi c�
     await products.createIndex({ sku: 1 }, { unique: true })
     assert.deepEqual(await seedProducts(db), { inserted: total, skipped: 0 })
     assert.equal(await products.countDocuments(), total)
+    assert.equal(await products.findOne({ _id: 10 }), null)
+    const kept = await products.findOne({ _id: 11 })
+    assert.ok(kept)
+    await products.updateOne({ _id: 11 }, { $set: { sku: '893852383659-SV11' } })
+    const duplicate = {
+      ...kept,
+      _id: 10,
+      id: 10,
+      name: 'Nước lau sàn sinh học Tery hoa hạ 10 lít (xanh)',
+      image: 'assets/10.jpg',
+      large: 'assets/full10.jpg',
+    }
+    await products.insertOne(duplicate)
+    await seedProducts(db)
+    assert.equal(await products.findOne({ _id: 10 }), null)
+    assert.ok(await products.findOne({ _id: 11 }))
     // Recreate one original listing and one with a price edited by an admin.
     for (const id of [1, 6]) {
       await products.updateOne(
         { _id: id },
         {
-          $set: { name: seed[id].previousName },
+          $set: { name: seed.find((p) => p.id === id)!.previousName },
           $unset: { code: '', weight: '', price: '' },
         },
       )
@@ -35,16 +51,17 @@ test('Nạp lại danh mục chỉ bổ sung ID thiếu và giữ thay đổi c�
     const custom = { active: false, price: 12345, image: 'uploads/custom.jpg' }
     await products.updateOne({ _id: 0 }, { $set: custom })
     const edited = await products.findOne({ _id: 0 })
-    const missing = await products.findOneAndDelete({ _id: 10 })
+    const missing = await products.findOneAndDelete({ _id: 12 })
     assert.ok(missing)
-    const maxId = Math.max(...seed.map((p, index) => p.id ?? index))
+    const maxId = Math.max(...seed.map((p) => p.id))
     assert.equal((await counters.findOne({ _id: 'products' }))?.value, maxId)
     await products.insertOne({ _id: maxId + 1, ...custom })
     await counters.updateOne({ _id: 'products' }, { $set: { value: total + 10 } })
     const results = await Promise.all([seedProducts(db), seedProducts(db)])
     assert.equal(results[0].inserted + results[1].inserted, 1)
     assert.deepEqual(await products.findOne({ _id: 0 }), edited)
-    assert.deepEqual(await products.findOne({ _id: 10 }), missing)
+    assert.deepEqual(await products.findOne({ _id: 12 }), missing)
+    assert.equal(await products.findOne({ _id: 10 }), null)
     assert.equal(await products.countDocuments(), total + 1)
     assert.equal((await counters.findOne({ _id: 'products' }))?.value, total + 10)
   } finally {

@@ -3,11 +3,11 @@ import { log } from '../logger'
 import type { Product } from '../../shared/models'
 import seed from './products.json'
 
-// IDs are shared by the original catalog, images and carts. Some variants share a SKU.
+// IDs are shared by the catalog, images and carts. Never reuse retired IDs.
 export async function seedProducts(db: Db) {
   const catalog = db.collection<Product & { _id: number }>('products')
   const last = await catalog.findOne({}, { sort: { _id: -1 }, projection: { _id: 1 } })
-  const maxSeedId = Math.max(...seed.map((p, index) => p.id ?? index))
+  const maxSeedId = Math.max(...seed.map((p) => p.id))
   // Reserve the original ID range before inserting, even if an admin is adding products.
   await db
     .collection<{ _id: string; value: number }>('counters')
@@ -16,20 +16,14 @@ export async function seedProducts(db: Db) {
       { $max: { value: Math.max(last?._id ?? 0, maxSeedId) } },
       { upsert: true },
     )
-  const variants = new Set<string>()
-  const operations = seed.map(({ source, url, previousName, id: fixedId, ...item }, index) => {
-    const id = fixedId ?? index
-    // Keep both variants when the database enforces unique SKU values.
-    const sku = variants.has(item.sku) ? item.sku + '-SV' + id : item.sku
-    variants.add(item.sku)
+  const operations = seed.map(({ source, url, previousName, id, ...item }) => {
     return {
       updateOne: {
-        filter: fixedId == null ? { _id: id } : { $or: [{ _id: id }, { sku }] },
+        filter: { $or: [{ _id: id }, { sku: item.sku }] },
         update: {
           $setOnInsert: {
             ...item,
             _id: id,
-            sku,
             id,
             active: true,
             image: item.image ?? 'assets/' + id + '.jpg',
@@ -42,13 +36,29 @@ export async function seedProducts(db: Db) {
   })
   try {
     const result = await catalog.bulkWrite(operations)
+    // Some older databases used a suffix for the second copy under a unique SKU index.
+    const hoaHa = { group: 2, net: '9500 g', name: 'Nước lau sàn sinh học Tery hoa hạ 10 lít' }
+    const sku = '893852383659'
+    if (await catalog.findOne({ ...hoaHa, _id: 11, id: 11, sku: { $in: [sku, sku + '-SV11'] } })) {
+      await catalog.deleteOne({
+        ...hoaHa,
+        _id: 10,
+        id: 10,
+        sku,
+        name: hoaHa.name + ' (xanh)',
+        image: 'assets/10.jpg',
+        large: 'assets/full10.jpg',
+        price: { $exists: false },
+        code: { $exists: false },
+      })
+    }
     // Only migrate the original listings with their untouched quote fields.
-    for (const [id, p] of seed.entries()) {
+    for (const p of seed) {
       if (!p.previousName) continue
       const { name, code, weight, price, net } = p
       await catalog.updateOne(
         {
-          _id: id,
+          _id: p.id,
           sku: p.sku,
           name: p.previousName,
           net,
