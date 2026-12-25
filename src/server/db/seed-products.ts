@@ -61,6 +61,17 @@ export async function seedProducts(db: Db) {
         net: '3600 g',
       })
     }
+    // Apply the approved same-size prices only to listings with no price set.
+    // A price of null is an explicit "Liên hệ" choice in the admin form.
+    const sameSizePrices = new Set([0, 2, 3, 5, 7, 8, 9, 11, 13, 23])
+    await catalog.bulkWrite(
+      seed.filter((p) => sameSizePrices.has(p.id)).map(({ id, sku, name, net, price }) => ({
+        updateOne: {
+          filter: { _id: id, sku, name, net, price: { $exists: false }, code: { $exists: false } },
+          update: { $set: { price } },
+        },
+      })),
+    )
     // Only migrate the original listings with their untouched quote fields.
     for (const p of seed) {
       if (!p.previousName) continue

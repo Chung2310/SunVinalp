@@ -18,6 +18,20 @@ test('Nạp lại danh mục chỉ bổ sung ID thiếu và giữ thay đổi c�
     await products.createIndex({ sku: 1 }, { unique: true })
     assert.deepEqual(await seedProducts(db), { inserted: total, skipped: 0 })
     assert.equal(await products.countDocuments(), total)
+    const prices = new Map([
+      [0, 315000], [2, 315000], [3, 315000],
+      [5, 168000], [7, 168000], [8, 168000],
+      [9, 37000], [11, 178000], [13, 94000], [23, 37000],
+    ])
+    for (const [id, price] of prices) {
+      assert.equal((await products.findOne({ _id: id }))?.price, price)
+    }
+    await products.updateMany({ _id: { $in: [...prices.keys()] } }, { $unset: { price: '' } })
+    await seedProducts(db)
+    for (const [id, price] of prices) {
+      assert.equal((await products.findOne({ _id: id }))?.price, price)
+    }
+    assert.equal((await products.findOne({ _id: 52 }))?.price, null)
     assert.equal(await products.findOne({ _id: 12 }), null)
     const small = await products.findOne({ _id: 13 })
     assert.ok(small)
@@ -47,6 +61,8 @@ test('Nạp lại danh mục chỉ bổ sung ID thiếu và giữ thay đổi c�
       image: 'assets/10.jpg',
       large: 'assets/full10.jpg',
     }
+    // The retired listing predates the new price on the retained product.
+    delete duplicate.price
     await products.insertOne(duplicate)
     await seedProducts(db)
     assert.equal(await products.findOne({ _id: 12 }), null)

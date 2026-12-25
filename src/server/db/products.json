@@ -6,7 +6,8 @@
     "source": "https://wwwshavina.com/san-pham/nuoc-giat-sinh-hoc-tery-huong-thom-tu-nhien-hoa-hong-10-lit/",
     "group": 3,
     "sku": "893852383381",
-    "net": "9,09 kg"
+    "net": "9,09 kg",
+    "price": 315000
   },
   {
     "id": 1,
@@ -28,7 +29,8 @@
     "source": "https://wwwshavina.com/san-pham/nuoc-giat-sinh-hoc-huong-thom-tu-nhien-thao-moc-10-lit/",
     "group": 3,
     "sku": "893852383819",
-    "net": "9,09 kg"
+    "net": "9,09 kg",
+    "price": 315000
   },
   {
     "id": 3,
@@ -37,7 +39,8 @@
     "source": "https://wwwshavina.com/san-pham/nuoc-giat-tery-cam-trong-luong-10-kg/",
     "group": 3,
     "sku": "893852383086",
-    "net": "9,09 kg"
+    "net": "9,09 kg",
+    "price": 315000
   },
   {
     "id": 4,
@@ -59,7 +62,8 @@
     "source": "https://wwwshavina.com/san-pham/nuoc-giat-xa-sinh-hoc-tery-huong-thom-tu-nhien-hoa-hong-38-lit/",
     "group": 3,
     "sku": "893852383826",
-    "net": "3200 g"
+    "net": "3200 g",
+    "price": 168000
   },
   {
     "id": 6,
@@ -81,7 +85,8 @@
     "source": "https://wwwshavina.com/san-pham/nuoc-giat-xa-sinh-hoc-huong-thom-tu-nhien-thao-moc-38-lit/",
     "group": 3,
     "sku": "893852383369",
-    "net": "3200 g"
+    "net": "3200 g",
+    "price": 168000
   },
   {
     "id": 8,
@@ -90,7 +95,8 @@
     "source": "https://wwwshavina.com/san-pham/nuoc-giat-tery-tim-trong-luong-3-5-kg/",
     "group": 3,
     "sku": "893852383079",
-    "net": "3200 g"
+    "net": "3200 g",
+    "price": 168000
   },
   {
     "id": 9,
@@ -99,7 +105,8 @@
     "source": "https://wwwshavina.com/san-pham/nuoc-lau-san-sinh-hoc-tery-huong-thom-tu-nhien-hoa-ha-1-lit/",
     "group": 2,
     "sku": "893852383895",
-    "net": "960 g"
+    "net": "960 g",
+    "price": 37000
   },
   {
     "id": 11,
@@ -108,7 +115,8 @@
     "source": "https://wwwshavina.com/san-pham/nuoc-lau-san-sinh-hoc-tery-huong-thom-tu-nhien-hoa-ha-10-lit/",
     "group": 2,
     "sku": "893852383659",
-    "net": "9500 g"
+    "net": "9500 g",
+    "price": 178000
   },
   {
     "id": 13,
@@ -117,7 +125,8 @@
     "source": "https://wwwshavina.com/san-pham/nuoc-lau-san-sinh-hoc-tery-huong-thom-tu-nhien-hoa-ha-38-lit/",
     "group": 2,
     "sku": "893852383697",
-    "net": "3600 g"
+    "net": "3600 g",
+    "price": 94000
   },
   {
     "id": 14,
@@ -229,7 +238,8 @@
     "source": "https://wwwshavina.com/san-pham/nuoc-rua-chen-bat-sinh-hoc-tery-huong-thom-tu-nhien-huong-que-800-ml/",
     "group": 1,
     "sku": "893852383192",
-    "net": "800 g"
+    "net": "800 g",
+    "price": 37000
   },
   {
     "id": 24,
