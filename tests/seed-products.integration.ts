@@ -18,8 +18,23 @@ test('Nạp lại danh mục chỉ bổ sung ID thiếu và giữ thay đổi c�
     await products.createIndex({ sku: 1 }, { unique: true })
     assert.deepEqual(await seedProducts(db), { inserted: total, skipped: 0 })
     assert.equal(await products.countDocuments(), total)
-    assert.equal((await products.findOne({ _id: 12 }))?.active, false)
-    await products.updateOne({ _id: 12 }, { $set: { active: true } })
+    assert.equal(await products.findOne({ _id: 12 }), null)
+    const small = await products.findOne({ _id: 13 })
+    assert.ok(small)
+    for (const active of [false, true]) {
+      const retired = {
+        ...small,
+        _id: 12,
+        id: 12,
+        sku: '893852383598',
+        name: 'Nước lau sàn sinh học Tery hoa hạ 3,8 lít (xanh)',
+        active,
+      }
+      await products.insertOne(retired)
+      await seedProducts(db)
+      assert.equal(await products.findOne({ _id: 12 }), null)
+      assert.deepEqual(await products.findOne({ _id: 13 }), small)
+    }
     assert.equal(await products.findOne({ _id: 10 }), null)
     const kept = await products.findOne({ _id: 11 })
     assert.ok(kept)
@@ -34,7 +49,7 @@ test('Nạp lại danh mục chỉ bổ sung ID thiếu và giữ thay đổi c�
     }
     await products.insertOne(duplicate)
     await seedProducts(db)
-    assert.equal((await products.findOne({ _id: 12 }))?.active, false)
+    assert.equal(await products.findOne({ _id: 12 }), null)
     assert.equal((await products.findOne({ _id: 13 }))?.active, true)
     assert.equal(await products.findOne({ _id: 10 }), null)
     assert.ok(await products.findOne({ _id: 11 }))
@@ -55,7 +70,7 @@ test('Nạp lại danh mục chỉ bổ sung ID thiếu và giữ thay đổi c�
     const custom = { active: false, price: 12345, image: 'uploads/custom.jpg' }
     await products.updateOne({ _id: 0 }, { $set: custom })
     const edited = await products.findOne({ _id: 0 })
-    const missing = await products.findOneAndDelete({ _id: 12 })
+    const missing = await products.findOneAndDelete({ _id: 14 })
     assert.ok(missing)
     const maxId = Math.max(...seed.map((p) => p.id))
     assert.equal((await counters.findOne({ _id: 'products' }))?.value, maxId)
@@ -64,7 +79,8 @@ test('Nạp lại danh mục chỉ bổ sung ID thiếu và giữ thay đổi c�
     const results = await Promise.all([seedProducts(db), seedProducts(db)])
     assert.equal(results[0].inserted + results[1].inserted, 1)
     assert.deepEqual(await products.findOne({ _id: 0 }), edited)
-    assert.deepEqual(await products.findOne({ _id: 12 }), missing)
+    assert.deepEqual(await products.findOne({ _id: 14 }), missing)
+    assert.equal(await products.findOne({ _id: 12 }), null)
     assert.equal(await products.findOne({ _id: 10 }), null)
     assert.equal(await products.countDocuments(), total + 1)
     assert.equal((await counters.findOne({ _id: 'products' }))?.value, total + 10)
