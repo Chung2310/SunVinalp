@@ -25,7 +25,7 @@ export async function seedProducts(db: Db) {
             ...item,
             _id: id,
             id,
-            active: true,
+            active: item.active ?? true,
             image: item.image ?? 'assets/' + id + '.jpg',
             large: item.large ?? 'assets/full' + id + '.jpg',
           },
@@ -51,6 +51,23 @@ export async function seedProducts(db: Db) {
         price: { $exists: false },
         code: { $exists: false },
       })
+    }
+    // The two 3.8 L listings have different SKUs. Keep the old SKU for order history.
+    const smallHoaHa = { group: 2, net: '3600 g', name: 'Nước lau sàn sinh học Tery hoa hạ 3,8 lít' }
+    if (await catalog.findOne({ ...smallHoaHa, _id: 13, sku: '893852383697', active: true })) {
+      await catalog.updateOne(
+        {
+          ...smallHoaHa,
+          _id: 12,
+          sku: '893852383598',
+          name: smallHoaHa.name + ' (xanh)',
+          active: true,
+          image: 'assets/12.jpg',
+          large: 'assets/full12.jpg',
+          price: null,
+        },
+        { $set: { active: false } },
+      )
     }
     // Only migrate the original listings with their untouched quote fields.
     for (const p of seed) {

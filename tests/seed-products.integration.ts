@@ -18,6 +18,8 @@ test('Nạp lại danh mục chỉ bổ sung ID thiếu và giữ thay đổi c�
     await products.createIndex({ sku: 1 }, { unique: true })
     assert.deepEqual(await seedProducts(db), { inserted: total, skipped: 0 })
     assert.equal(await products.countDocuments(), total)
+    assert.equal((await products.findOne({ _id: 12 }))?.active, false)
+    await products.updateOne({ _id: 12 }, { $set: { active: true } })
     assert.equal(await products.findOne({ _id: 10 }), null)
     const kept = await products.findOne({ _id: 11 })
     assert.ok(kept)
@@ -32,6 +34,8 @@ test('Nạp lại danh mục chỉ bổ sung ID thiếu và giữ thay đổi c�
     }
     await products.insertOne(duplicate)
     await seedProducts(db)
+    assert.equal((await products.findOne({ _id: 12 }))?.active, false)
+    assert.equal((await products.findOne({ _id: 13 }))?.active, true)
     assert.equal(await products.findOne({ _id: 10 }), null)
     assert.ok(await products.findOne({ _id: 11 }))
     // Recreate one original listing and one with a price edited by an admin.
