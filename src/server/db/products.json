@@ -183,7 +183,8 @@
     "source": "https://wwwshavina.com/san-pham/nuoc-rua-chen-bat-5x-tery-xanh-10kg/",
     "group": 1,
     "sku": "893852383208",
-    "net": "9500 g"
+    "net": "9500 g",
+    "price": 182000
   },
   {
     "id": 19,
@@ -217,7 +218,8 @@
     "source": "https://wwwshavina.com/san-pham/nuoc-rua-chen-bat-sinh-hoc-tery-huong-thom-tu-nhien-huong-que-10-lit/",
     "group": 1,
     "sku": "893852383475",
-    "net": "9500 g"
+    "net": "9500 g",
+    "price": 182000
   },
   {
     "id": 22,
@@ -283,7 +285,8 @@
     "url": "https://wwwshavina.com/wp-content/uploads/2019/07/Xa-hoa-hong-9.09kg-300x300.jpg",
     "source": "https://wwwshavina.com/san-pham/nuoc-xa-lam-mem-vai-sinh-hoc-tery-huong-thom-tu-nhien-hoa-hong-10-lit/",
     "group": 4,
-    "sku": "8938521383376"
+    "sku": "8938521383376",
+    "price": 439000
   },
   {
     "id": 28,
@@ -291,7 +294,8 @@
     "url": "https://wwwshavina.com/wp-content/uploads/2019/07/Xa-hoa-hong-1800gr-300x300.jpg",
     "source": "https://wwwshavina.com/san-pham/nuoc-xa-lam-mem-vai-sinh-hoc-huong-thom-tu-nhien-hoa-hong-2-lit/",
     "group": 4,
-    "sku": "8938521383291"
+    "sku": "8938521383291",
+    "price": 111000
   },
   {
     "id": 29,
@@ -299,7 +303,8 @@
     "url": "https://wwwshavina.com/wp-content/uploads/2019/07/Xa-hoa-hong-3200gr-300x300.jpg",
     "source": "https://wwwshavina.com/san-pham/nuoc-xa-lam-mem-vai-sinh-hoc-tery-huong-thom-tu-nhien-hoa-hong-38-lit/",
     "group": 4,
-    "sku": "8938521383468"
+    "sku": "8938521383468",
+    "price": 198000
   },
   {
     "id": 30,
@@ -307,7 +312,8 @@
     "url": "https://wwwshavina.com/wp-content/uploads/2019/07/Xa-som-mai-9.09kg-300x300.jpg",
     "source": "https://wwwshavina.com/san-pham/nuoc-xa-lam-mem-vai-tery-huong-som-mai-10kg/",
     "group": 4,
-    "sku": "8938521383789"
+    "sku": "8938521383789",
+    "price": 439000
   },
   {
     "id": 31,
@@ -315,7 +321,8 @@
     "url": "https://wwwshavina.com/wp-content/uploads/2019/07/Xa-som-mai-3200gr-300x300.jpg",
     "source": "https://wwwshavina.com/san-pham/nuoc-xa-lam-mem-vai-tery-huong-som-mai-3-5kg/",
     "group": 4,
-    "sku": "8938521383567"
+    "sku": "8938521383567",
+    "price": 198000
   },
   {
     "id": 32,
@@ -551,7 +558,7 @@
     "name": "Nước tẩy bồn cầu 5 kg",
     "net": "5 kg",
     "weight": "5 kg",
-    "price": null,
+    "price": 158000,
     "group": 6,
     "sku": "TERY-404",
     "image": "assets/tery-mock-404.jpg",

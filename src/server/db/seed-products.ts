@@ -61,13 +61,17 @@ export async function seedProducts(db: Db) {
         net: '3600 g',
       })
     }
-    // Apply the approved same-size prices only to listings with no price set.
-    // A price of null is an explicit "Liên hệ" choice in the admin form.
-    const sameSizePrices = new Set([0, 2, 3, 5, 7, 8, 9, 11, 13, 23])
+    // Backfill only untouched listings. The original quote explicitly left code 404 null.
+    const approvedPrices = new Set([0, 2, 3, 5, 7, 8, 9, 11, 13, 18, 21, 23, 27, 28, 29, 30, 31, 52])
     await catalog.bulkWrite(
-      seed.filter((p) => sameSizePrices.has(p.id)).map(({ id, sku, name, net, price }) => ({
+      seed.filter((p) => approvedPrices.has(p.id)).map(({ id, sku, name, net, price }) => ({
         updateOne: {
-          filter: { _id: id, sku, name, net, price: { $exists: false }, code: { $exists: false } },
+          filter: {
+            _id: id, sku, name, net: net ?? { $exists: false },
+            ...(id === 52
+              ? { code: 404, price: null }
+              : { price: { $exists: false }, code: { $exists: false } }),
+          },
           update: { $set: { price } },
         },
       })),
